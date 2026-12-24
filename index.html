@@ -55,6 +55,10 @@
       font-size: 15px;
       margin-bottom: 10px;
     }
+    input[type="file"] {
+      padding: 8px;
+      font-size: 14px;
+    }
     textarea { min-height: 84px; resize: vertical; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button {
@@ -66,6 +70,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    button:disabled { opacity: .6; cursor: not-allowed; }
     button.secondary {
       background: #232836;
       color: var(--text);
@@ -83,6 +88,26 @@
       margin-bottom: 8px;
     }
     .post-text { white-space: pre-wrap; line-height: 1.45; margin: 0 0 10px; }
+    .post-img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .preview-box {
+      margin-bottom: 10px;
+      display: none;
+    }
+    .preview-box img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
     .comments {
       margin-top: 10px;
       padding-top: 10px;
@@ -129,7 +154,14 @@
     <section class="card" id="composerCard" style="display:none">
       <h2 style="margin:0 0 10px;font-size:18px">Новый пост</h2>
       <textarea id="postInput" placeholder="Что нового в Круге?"></textarea>
-      <button id="publishBtn">Опубликовать</button>
+      <input type="file" id="imageInput" accept="image/*" />
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="Предпросмотр" />
+      </div>
+      <div class="row">
+        <button id="publishBtn">Опубликовать</button>
+        <button type="button" class="secondary" id="clearImgBtn" style="display:none">Убрать фото</button>
+      </div>
     </section>
 
     <!-- Лента -->
@@ -139,11 +171,13 @@
   <script>
     const SUPABASE_URL = "https://yxyxlfsvnxumuvdgmnfq.supabase.co";
     const SUPABASE_KEY = "sb_publishable_NFfNPRi_kSbj-2qnt1yNew_jDOB0uo_";
+    const MEDIA_BUCKET = "media";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
     let myFollowing = new Set();
+    let previewObjectUrl = null;
 
     const statusBox = document.getElementById("statusBox");
     const sessionInfo = document.getElementById("sessionInfo");
@@ -151,6 +185,11 @@
     const composerCard = document.getElementById("composerCard");
     const logoutBtn = document.getElementById("logoutBtn");
     const feedEl = document.getElementById("feed");
+    const imageInput = document.getElementById("imageInput");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const clearImgBtn = document.getElementById("clearImgBtn");
+    const publishBtn = document.getElementById("publishBtn");
 
     function showStatus(msg, isError = false) {
       statusBox.textContent = msg;
@@ -168,6 +207,47 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function resetImageComposer() {
+      imageInput.value = "";
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      previewImg.src = "";
+      previewBox.style.display = "none";
+      clearImgBtn.style.display = "none";
+    }
+
+    imageInput.onchange = () => {
+      const file = imageInput.files?.[0];
+      if (!file) return resetImageComposer();
+      if (file.size > 5 * 1024 * 1024) {
+        resetImageComposer();
+        return showStatus("Фото слишком большое — максимум 5 МБ.", true);
+      }
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = URL.createObjectURL(file);
+      previewImg.src = previewObjectUrl;
+      previewBox.style.display = "block";
+      clearImgBtn.style.display = "inline-block";
+    };
+
+    clearImgBtn.onclick = resetImageComposer;
+
+    async function uploadPostImage(file) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const filePath = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error } = await sb.storage
+        .from(MEDIA_BUCKET)
+        .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+      if (error) throw error;
+
+      const { data } = sb.storage.from(MEDIA_BUCKET).getPublicUrl(filePath);
+      return data.publicUrl;
     }
 
     async function ensureProfile(user, preferredUsername) {
@@ -228,7 +308,7 @@
     async function loadFeed() {
       const { data: posts, error } = await sb
         .from("posts")
-        .select("id, author_id, content, created_at")
+        .select("id, author_id, content, image_url, created_at")
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -297,7 +377,8 @@
                 ${isMine ? `<button class="danger" onclick="deletePost('${p.id}')">Удалить</button>` : ""}
               </div>
             </div>
-            <p class="post-text">${escapeHtml(p.content)}</p>
+            ${p.content ? `<p class="post-text">${escapeHtml(p.content)}</p>` : ""}
+            ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Фото поста" loading="lazy" />` : ""}
             <div class="row">
               <button class="secondary" onclick="toggleLike('${p.id}')">
                 ${likedByMe ? "♥" : "♡"} Лайк (${postLikes.length})
@@ -355,24 +436,43 @@
 
     logoutBtn.onclick = async () => {
       await sb.auth.signOut();
+      resetImageComposer();
       await refreshAuthUI();
       await loadFeed();
     };
 
-    document.getElementById("publishBtn").onclick = async () => {
+    publishBtn.onclick = async () => {
       clearStatus();
       if (!currentUser) return showStatus("Сначала войдите в аккаунт.", true);
+
       const content = document.getElementById("postInput").value.trim();
-      if (!content) return;
+      const file = imageInput.files?.[0] || null;
+      if (!content && !file) return showStatus("Добавь текст или фото.", true);
 
-      const { error } = await sb.from("posts").insert({
-        author_id: currentUser.id,
-        content
-      });
-      if (error) return showStatus("Не удалось опубликовать: " + error.message, true);
+      publishBtn.disabled = true;
+      try {
+        let imageUrl = null;
+        if (file) {
+          showStatus("Загружаем фото...");
+          imageUrl = await uploadPostImage(file);
+        }
 
-      document.getElementById("postInput").value = "";
-      await loadFeed();
+        const { error } = await sb.from("posts").insert({
+          author_id: currentUser.id,
+          content,
+          image_url: imageUrl
+        });
+        if (error) throw error;
+
+        document.getElementById("postInput").value = "";
+        resetImageComposer();
+        clearStatus();
+        await loadFeed();
+      } catch (e) {
+        showStatus("Не удалось опубликовать: " + e.message, true);
+      } finally {
+        publishBtn.disabled = false;
+      }
     };
 
     window.toggleLike = async (postId) => {
@@ -433,4 +533,3 @@
   </script>
 </body>
 </html>
-
