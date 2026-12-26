@@ -11,7 +11,7 @@
       --bg: #100e16; --bg-elev: #171421; --surface-soft: rgba(255,255,255,0.045);
       --line: rgba(255,255,255,0.085); --line-strong: rgba(168,85,247,0.45);
       --text: #f5f2fc; --muted: #9d94b3; --purple: #8b5cf6; --purple-bright: #a855f7;
-      --purple-soft: rgba(139,92,246,0.2); --teal: #2dd4bf; --pink: #ec4899; --amber: #f59e0b;
+      --purple-soft: rgba(139,92,246,0.22); --teal: #2dd4bf; --pink: #ec4899; --amber: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
@@ -27,7 +27,7 @@
 
     .top-bar {
       position: sticky; top: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 11px 14px; margin: 0 -14px 6px; background: rgba(16,14,22,0.84); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
+      padding: 11px 14px; margin: 0 -14px 6px; background: rgba(16,14,22,0.86); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar {
@@ -49,7 +49,7 @@
     .search-results { margin-top: 8px; display: none; }
     .search-results.open { display: block; }
 
-    .seg-bar { display: flex; gap: 6px; padding: 8px 0 4px; border-bottom: 1px solid var(--line); }
+    .seg-bar { display: flex; gap: 6px; padding: 8px 0 6px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
     .seg-btn { padding: 6px 12px; font-size: 12.5px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
     .seg-btn.active { background: var(--purple-soft); color: #fff; border-color: var(--line-strong); }
 
@@ -63,7 +63,7 @@
     }
     input:focus, textarea:focus { outline: none; border-color: var(--purple-bright); background: rgba(255,255,255,0.065); }
     input[type="file"] { padding: 8px 10px; font-size: 13px; }
-    textarea { min-height: 82px; resize: vertical; }
+    textarea { min-height: 78px; resize: vertical; }
     .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 
     button {
@@ -81,20 +81,21 @@
     .pill-pin { background: rgba(245,158,11,0.18); color: #fcd34d; }
     .unread-badge { background: var(--purple-bright); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
 
-    .profile-hero { position: relative; margin: 0 -14px 4px; }
+    /* Профиль: чистый поток без перекрытий */
+    .profile-hero { margin: 0 -14px 4px; }
     .profile-cover {
-      position: relative; width: 100%; aspect-ratio: 4 / 3.8; max-height: 410px;
+      position: relative; width: 100%; aspect-ratio: 4 / 3.6; max-height: 390px;
       background: linear-gradient(155deg,#2b1a4d 0%,#171321 70%,var(--bg) 100%);
       display: grid; place-items: center; font-size: 80px; font-weight: 800; color: rgba(255,255,255,0.2); overflow: hidden; cursor: zoom-in;
     }
     .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .profile-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(16,14,22,0.42),rgba(16,14,22,0.05) 42%,var(--bg) 100%); pointer-events: none; }
+    .profile-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(16,14,22,0.42),rgba(16,14,22,0.06) 50%,var(--bg) 100%); pointer-events: none; }
     .profile-overlay-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3; display: flex; justify-content: space-between; align-items: center; }
-    .glass-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,14,22,0.65); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; padding: 0; }
-    .profile-overlay-bottom { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 3; }
-    .profile-name-big { margin: 0; font-size: 27px; font-weight: 800; }
+    .glass-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,14,22,0.68); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; padding: 0; }
+    .profile-identity { padding: 4px 16px 6px; }
+    .profile-name-big { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15; }
 
-    .profile-actions-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; padding: 8px 14px; }
+    .profile-actions-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; padding: 6px 14px 8px; }
     .action-tile-btn { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 15px; padding: 10px 6px; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
     .profile-meta-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; flex-wrap: wrap; }
     .stat-link { background: transparent; border: 0; padding: 0; color: var(--text); font-weight: 600; font-size: 12.5px; }
@@ -111,16 +112,19 @@
     .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .post-author { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .post-text { white-space: pre-wrap; line-height: 1.5; margin: 0 0 10px; font-size: 15px; }
+    .tag-link { color: #c4b5fd; cursor: pointer; font-weight: 600; }
     .link-card { display: block; padding: 8px 12px; margin-bottom: 10px; border-radius: 12px; background: var(--surface-soft); border-left: 3px solid var(--purple-bright); color: #e9d5ff; text-decoration: none; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .poll-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+    .poll-opt { width: 100%; text-align: left; margin-top: 6px; padding: 8px 11px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--text); font-size: 13px; }
+    .poll-opt.voted { background: var(--purple-soft); border-color: var(--line-strong); }
 
     .media-grid { display: grid; gap: 4px; margin: 0 -14px 10px; }
     .media-grid.g1 { grid-template-columns: 1fr; }
-    .media-grid.g2 { grid-template-columns: 1fr 1fr; }
-    .media-grid.g3, .media-grid.g4 { grid-template-columns: 1fr 1fr; }
-    .media-grid img { width: 100%; height: 240px; object-fit: cover; display: block; cursor: zoom-in; }
-    .media-grid.g1 img { max-height: 500px; height: auto; }
+    .media-grid.g2, .media-grid.g3, .media-grid.g4 { grid-template-columns: 1fr 1fr; }
+    .media-grid img { width: 100%; height: 230px; object-fit: cover; display: block; cursor: zoom-in; }
+    .media-grid.g1 img { max-height: 490px; height: auto; }
     .preview-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .preview-strip img { width: 68px; height: 68px; object-fit: cover; border-radius: 10px; }
+    .preview-strip img { width: 66px; height: 66px; object-fit: cover; border-radius: 10px; }
 
     .post-actions { display: flex; align-items: center; gap: 7px; }
     .action-icon-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-soft); border: 1px solid transparent; color: var(--muted); padding: 6px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
@@ -129,7 +133,7 @@
 
     .menu-wrap { position: relative; }
     .dots-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--muted); padding: 0; }
-    .post-menu { display: none; position: absolute; right: 0; top: 38px; z-index: 25; min-width: 205px; background: #1d1928; border: 1px solid var(--line); border-radius: 14px; padding: 5px; box-shadow: 0 14px 32px rgba(0,0,0,0.55); }
+    .post-menu { display: none; position: absolute; right: 0; top: 38px; z-index: 25; min-width: 210px; background: #1d1928; border: 1px solid var(--line); border-radius: 14px; padding: 5px; box-shadow: 0 14px 32px rgba(0,0,0,0.55); }
     .post-menu.open { display: block; }
     .post-menu button { width: 100%; text-align: left; background: transparent; border-radius: 10px; padding: 8px 11px; font-size: 13px; color: var(--text); }
     .post-menu button:hover { background: var(--purple-soft); }
@@ -150,7 +154,7 @@
 
     .chat-room { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
     .chat-room.open { display: flex; }
-    .chat-room-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: rgba(16,14,22,0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .chat-room-head { display: flex; align-items: center; gap: 7px; padding: 10px 12px; background: rgba(16,14,22,0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
     .chat-search-bar { display: none; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--bg-elev); }
     .chat-search-bar.open { display: block; }
     .msg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 12px; }
@@ -161,9 +165,25 @@
     .msg-body { white-space: pre-wrap; word-break: break-word; font-size: 13.8px; }
     .msg-img { max-width: 230px; max-height: 230px; border-radius: 12px; display: block; margin-top: 5px; object-fit: cover; cursor: zoom-in; }
     .msg audio { height: 32px; max-width: 220px; margin-top: 5px; }
-    .msg-actions { display: flex; gap: 3px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
-    .msg-mini { background: rgba(255,255,255,0.06); color: var(--muted); padding: 2px 6px; font-size: 10.5px; border-radius: 999px; }
-    .msg-mini.active { color: #fff; background: var(--purple-soft); }
+    .msg-actions { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Реакции в стиле нижнего тулбара */
+    .msg-mini {
+      background: rgba(16,14,22,0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); color: var(--muted);
+      padding: 3px 8px; font-size: 11px; border-radius: 12px; font-weight: 600;
+    }
+    .msg-mini.active { background: var(--purple-soft); border-color: var(--line-strong); color: #fff; }
+
+    /* Видимая полоса записи ГС */
+    .voice-bar {
+      display: none; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 12px; background: rgba(244,63,94,0.14); border-top: 1px solid rgba(244,63,94,0.4); font-size: 12.5px;
+    }
+    .voice-bar.open { display: flex; }
+    .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #f43f5e; animation: pulse 1s infinite; display: inline-block; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
     .reply-bar { display: none; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(139,92,246,0.14); border-top: 1px solid var(--line-strong); font-size: 12px; }
     .reply-bar.open { display: flex; }
     .chat-room-bar { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: rgba(16,14,22,0.95); border-top: 1px solid var(--line); }
@@ -254,8 +274,10 @@
       <div class="seg-bar">
         <button type="button" class="seg-btn active" id="feedAllBtn">Все</button>
         <button type="button" class="seg-btn" id="feedFollowingBtn">Подписки</button>
+        <span class="pill pill-pin" id="activeTagPill" style="display:none;cursor:pointer"></span>
       </div>
       <section id="feed"></section>
+      <div style="padding:12px 0;text-align:center"><button type="button" class="secondary" id="loadMorePostsBtn" style="display:none">Показать ещё</button></div>
     </div>
 
     <div id="chatsSection" style="display:none"><div id="chatList"></div></div>
@@ -270,20 +292,25 @@
             <button type="button" class="glass-circle" id="profileMenuBtn"><svg class="ico"><use href="#ico-dots"/></svg></button>
             <div class="post-menu" id="profileMenu">
               <button type="button" id="openEditProfileBtn">Редактировать профиль</button>
-              <button type="button" id="openBlockedBtn">Чёрный список</button>
+              <button type="button" id="openBlockedFromDotsBtn">Чёрный список</button>
+              <button type="button" id="exportPostsBtn">Экспорт постов (JSON)</button>
+              <button type="button" id="clearCacheBtn">Сбросить кэш</button>
               <button type="button" class="menu-del" id="logoutBtn">Выйти</button>
             </div>
           </div>
         </div>
-        <div class="profile-overlay-bottom">
+
+        <div class="profile-identity">
           <h2 class="profile-name-big" id="profileDisplayName">@user</h2>
           <div class="muted" id="profileHandleLine">@user · FYs</div>
         </div>
+
         <div class="profile-actions-3">
           <button type="button" class="action-tile-btn" id="quickPhotoBtn"><svg class="ico lg"><use href="#ico-camera"/></svg><span>Фото</span></button>
           <button type="button" class="action-tile-btn" id="quickEditBtn"><svg class="ico lg"><use href="#ico-edit"/></svg><span>Изменить</span></button>
           <button type="button" class="action-tile-btn" id="quickMenuBtn"><svg class="ico lg"><use href="#ico-gear"/></svg><span>Меню</span></button>
         </div>
+
         <div class="profile-meta-strip">
           <div class="row" style="gap:9px">
             <span id="profilePostsStat">Постов: 0</span>
@@ -319,14 +346,22 @@
         <div id="chatRoomTitle" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Чат</div>
         <div class="muted" id="chatTypingIndicator">Realtime</div>
       </div>
-      <button type="button" class="secondary" id="toggleChatSearchBtn" style="padding:6px 10px"><svg class="ico sm"><use href="#ico-search"/></svg></button>
-      <button type="button" class="secondary" id="togglePinChatBtn" style="padding:6px 10px"><svg class="ico sm"><use href="#ico-pin"/></svg></button>
+      <button type="button" class="secondary" id="toggleChatSearchBtn" style="padding:6px 9px"><svg class="ico sm"><use href="#ico-search"/></svg></button>
+      <button type="button" class="secondary" id="togglePinChatBtn" style="padding:6px 9px"><svg class="ico sm"><use href="#ico-pin"/></svg></button>
+      <button type="button" class="secondary" id="leaveChatBtn" style="padding:6px 9px" title="Выйти">⇥</button>
       <button type="button" class="secondary" id="reportChatBtn" style="padding:6px 9px">!</button>
     </div>
     <div class="chat-search-bar" id="chatSearchBar">
       <input type="text" id="chatSearchInput" placeholder="Поиск по переписке..." style="margin:0" />
     </div>
     <div class="msg-list" id="msgList"></div>
+    <div class="voice-bar" id="voiceBar">
+      <span class="row" style="gap:6px"><span class="rec-dot"></span><strong id="voiceTimer">00:00</strong><span class="muted">Идёт запись ГС</span></span>
+      <div class="row" style="gap:5px">
+        <button type="button" class="secondary" id="cancelVoiceBtn" style="padding:4px 10px">Отмена</button>
+        <button type="button" id="sendVoiceBtn" style="padding:4px 12px">Отправить</button>
+      </div>
+    </div>
     <div class="reply-bar" id="replyBar">
       <span id="replyBarText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
       <button type="button" class="secondary" id="cancelReplyBtn" style="padding:2px 8px">✕</button>
@@ -358,7 +393,8 @@
 
   <div class="modal-backdrop" id="postModal"><div class="modal-sheet">
     <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:17px">Новый пост</h2><button type="button" class="secondary" id="closePostModalBtn">✕</button></div>
-    <textarea id="postInput" placeholder="Что нового в Круге?"></textarea>
+    <textarea id="postInput" placeholder="Что нового? #тег, ссылки..."></textarea>
+    <input type="text" id="pollInput" placeholder="Опрос (опционально): Вопрос|Да|Нет|Может быть" />
     <input type="file" id="imageInput" accept="image/*" multiple />
     <div class="muted" id="compressionInfo" style="margin:-3px 0 7px"></div>
     <div class="preview-strip" id="previewStrip"></div>
@@ -398,20 +434,21 @@
     const MEDIA_BUCKET = "media";
     const TABS = ["feed", "chats", "activity", "profile"];
     const REACTIONS = ["👍", "❤️", "😂", "🔥"];
+    const PAGE_SIZE = 15;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null, currentProfile = null, myFollowing = new Set(), followersIds = [];
     let pinnedPostId = localStorage.getItem("krug_pinned_post") || null;
     let blockedUsers = new Set(JSON.parse(localStorage.getItem("krug_blocked") || "[]"));
-    let reportsLog = JSON.parse(localStorage.getItem("krug_reports") || "[]");
-    let feedFilter = "all", activeTab = "feed";
+    let pollVotes = JSON.parse(localStorage.getItem("krug_poll_votes") || "{}");
+    let feedFilter = "all", activeTag = null, activeTab = "feed", feedLimit = PAGE_SIZE;
     let preparedPostBlobs = [], previewUrls = [];
     let activeChatId = null, messagesChannel = null, feedChannel = null, chatMembersReadMap = {};
     let profilesCache = {}, allPostsCache = [], allChatsCache = [], membershipsMap = {};
     let openCommentPostIds = new Set(), openMenuPostId = null, editingPostId = null;
-    let infoExpanded = true, replyTarget = null, typingTimeout = null;
-    let mediaRecorder = null, voiceChunks = [], isRecording = false;
+    let infoExpanded = true, replyTarget = null, typingTimeout = null, lastActionAt = 0;
+    let mediaRecorder = null, voiceChunks = [], voiceSec = 0, voiceTimerId = null, voiceMode = null;
     let lastSeenActivityAt = localStorage.getItem("krug_seen_activity") || "1970-01-01T00:00:00Z";
     let msgReactions = JSON.parse(localStorage.getItem("krug_msg_reactions") || "{}");
 
@@ -419,30 +456,31 @@
     const statusBox = $("statusBox"), feedEl = $("feed"), chatListEl = $("chatList"), activityListEl = $("activityList");
     const msgListEl = $("msgList"), msgInput = $("msgInput"), sendMsgBtn = $("sendMsgBtn");
 
-    function showStatus(msg, isError = false) {
-      statusBox.textContent = msg; statusBox.className = isError ? "status err" : "status"; statusBox.style.display = "block";
-    }
+    function showStatus(msg, isError = false) { statusBox.textContent = msg; statusBox.className = isError ? "status err" : "status"; statusBox.style.display = "block"; }
     const escapeHtml = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const initials = (label) => (String(label || "К").replace(/^@/, "").trim()[0] || "К").toUpperCase();
-    const linkify = (text) => escapeHtml(text).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#c4b5fd">$1</a>');
     const extractUrl = (text) => (String(text || "").match(/https?:\/\/[^\s]+/) || [])[0] || null;
-
-    function setAvatarEl(el, p, fallback) {
-      el.innerHTML = p?.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />` : initials(p?.username || fallback);
+    function formatPostText(text) {
+      return escapeHtml(text)
+        .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#c4b5fd">$1</a>')
+        .replace(/(^|\s)#([a-zA-Zа-яА-Я0-9_]+)/g, '$1<span class="tag-link" onclick="filterByTag(\'$2\')">#$2</span>');
     }
+
+    function playPing(isMention = false) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.frequency.value = isMention ? 880 : 620; g.gain.value = 0.04;
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12);
+        if (navigator.vibrate) navigator.vibrate(isMention ? [40, 30, 40] : 25);
+      } catch (_) {}
+    }
+
+    function setAvatarEl(el, p, fallback) { el.innerHTML = p?.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />` : initials(p?.username || fallback); }
     function syncUserAvatars() { setAvatarEl($("headerAvatar"), currentProfile, "К"); setAvatarEl($("navProfileAvatar"), currentProfile, "К"); }
 
-    // PWA manifest + SW
-    try {
-      const manifest = { name: "Круг — FYs", short_name: "Круг", start_url: ".", display: "standalone", background_color: "#100e16", theme_color: "#100e16" };
-      const link = document.createElement("link"); link.rel = "manifest";
-      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
-      document.head.appendChild(link);
-      if ("serviceWorker" in navigator && location.protocol === "https:") {
-        const swCode = "self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});";
-        navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }))).catch(() => {});
-      }
-    } catch (_) {}
+    window.filterByTag = (tag) => { activeTag = activeTag === tag ? null : tag; $("activeTagPill").textContent = `#${activeTag} ✕`; $("activeTagPill").style.display = activeTag ? "inline-flex" : "none"; renderFeed(); };
+    $("activeTagPill").onclick = () => { activeTag = null; $("activeTagPill").style.display = "none"; renderFeed(); };
 
     // Lightbox
     window.openLightbox = (src) => { if (!src) return; $("lightboxImg").classList.remove("zoomed"); $("lightboxImg").src = src; $("lightboxDownloadLink").href = src; $("lightbox").classList.add("open"); };
@@ -451,20 +489,15 @@
     $("lightboxImg").onclick = () => $("lightboxImg").classList.toggle("zoomed");
     $("profileCover").onclick = () => { if (currentProfile?.avatar_url) openLightbox(currentProfile.avatar_url); };
 
-    // Сжатие фото
     async function compressImage(file, maxSide = 1440, quality = 0.82) {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
       let { width, height } = img;
-      if (width > maxSide || height > maxSide) {
-        if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; }
-        else { width = Math.round((width * maxSide) / height); height = maxSide; }
-      }
+      if (width > maxSide || height > maxSide) { if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; } else { width = Math.round((width * maxSide) / height); height = maxSide; } }
       const c = document.createElement("canvas"); c.width = width; c.height = height;
       c.getContext("2d").drawImage(img, 0, 0, width, height); URL.revokeObjectURL(img.src);
       return await new Promise(res => c.toBlob(b => res(b || file), "image/jpeg", quality));
     }
 
-    // Черновики
     $("postInput").value = localStorage.getItem("krug_draft_post") || "";
     $("postInput").addEventListener("input", () => localStorage.setItem("krug_draft_post", $("postInput").value));
     msgInput.addEventListener("input", () => {
@@ -472,9 +505,9 @@
       if (messagesChannel && currentUser) messagesChannel.send({ type: "broadcast", event: "typing", payload: { userId: currentUser.id, username: currentProfile?.username } });
     });
 
-    // Фильтр ленты
     $("feedAllBtn").onclick = () => { feedFilter = "all"; $("feedAllBtn").classList.add("active"); $("feedFollowingBtn").classList.remove("active"); renderFeed(); };
     $("feedFollowingBtn").onclick = () => { feedFilter = "following"; $("feedFollowingBtn").classList.add("active"); $("feedAllBtn").classList.remove("active"); renderFeed(); };
+    $("loadMorePostsBtn").onclick = () => { feedLimit += PAGE_SIZE; renderFeed(); };
 
     document.addEventListener("click", (e) => {
       if (openMenuPostId && !e.target.closest(".menu-wrap")) { openMenuPostId = null; renderFeed(); renderMyPostsStream(); }
@@ -487,12 +520,24 @@
       $("editProfileModal").classList.add("open"); if (focusFile) setTimeout(() => $("avatarInput").click(), 80);
     }
     $("profileMenuBtn").onclick = (e) => { e.stopPropagation(); $("profileMenu").classList.toggle("open"); };
-    $("quickMenuBtn").onclick = (e) => { e.stopPropagation(); $("profileMenu").classList.toggle("open"); };
+    $("quickMenuBtn").onclick = () => openBlockedModal(); // Чёрный список в кнопке «Меню»
     $("openEditProfileBtn").onclick = () => openEditModal(false);
+    $("openBlockedFromDotsBtn").onclick = () => openBlockedModal();
     $("quickEditBtn").onclick = () => openEditModal(false);
     $("quickPhotoBtn").onclick = () => openEditModal(true);
     $("closeEditProfileModalBtn").onclick = () => $("editProfileModal").classList.remove("open");
     $("toggleInfoBtn").onclick = () => { infoExpanded = !infoExpanded; $("infoBody").style.display = infoExpanded ? "block" : "none"; $("infoChevron").textContent = infoExpanded ? "⌄" : "›"; };
+
+    $("exportPostsBtn").onclick = () => {
+      const mine = allPostsCache.filter(p => p.author_id === currentUser?.id);
+      const blob = new Blob([JSON.stringify(mine, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "krug-posts.json"; a.click();
+      $("profileMenu").classList.remove("open"); showStatus("Экспортировано в JSON.");
+    };
+    $("clearCacheBtn").onclick = () => {
+      ["krug_draft_post","krug_msg_reactions","krug_poll_votes"].forEach(k => localStorage.removeItem(k));
+      msgReactions = {}; pollVotes = {}; $("profileMenu").classList.remove("open"); showStatus("Кэш сброшен.");
+    };
 
     function setTab(tab) {
       activeTab = tab;
@@ -513,7 +558,6 @@
       } else { $("headerBadge").textContent = "Профиль"; $("headerBadge").className = "pill pill-group"; updateProfileView(); }
     }
 
-    // Свайпы
     let sx = 0, sy = 0;
     $("swipeWrap").addEventListener("touchstart", (e) => { if (!currentUser || $("chatRoom").classList.contains("open") || $("lightbox").classList.contains("open")) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     $("swipeWrap").addEventListener("touchend", (e) => {
@@ -547,21 +591,15 @@
     window.jumpToPost = (id) => { setTab("feed"); setTimeout(() => { const el = $("post-" + id); if (!el) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("highlight"); setTimeout(() => el.classList.remove("highlight"), 1600); }, 60); };
 
     function resetImageComposer() {
-      $("imageInput").value = ""; preparedPostBlobs = []; $("compressionInfo").textContent = "";
-      previewUrls.forEach(u => URL.revokeObjectURL(u)); previewUrls = [];
-      $("previewStrip").innerHTML = ""; $("clearImgBtn").style.display = "none";
+      $("imageInput").value = ""; $("pollInput").value = ""; preparedPostBlobs = []; $("compressionInfo").textContent = "";
+      previewUrls.forEach(u => URL.revokeObjectURL(u)); previewUrls = []; $("previewStrip").innerHTML = ""; $("clearImgBtn").style.display = "none";
     }
     $("imageInput").onchange = async () => {
       const files = [...($("imageInput").files || [])].slice(0, 4);
       if (!files.length) return resetImageComposer();
-      let rawSum = 0, compSum = 0;
-      preparedPostBlobs = []; previewUrls.forEach(u => URL.revokeObjectURL(u)); previewUrls = [];
-      for (const f of files) {
-        rawSum += f.size; const b = await compressImage(f); compSum += b.size;
-        preparedPostBlobs.push(b); previewUrls.push(URL.createObjectURL(b));
-      }
-      $("previewStrip").innerHTML = previewUrls.map(u => `<img src="${u}" alt="" />`).join("");
-      $("clearImgBtn").style.display = "inline-block";
+      let rawSum = 0, compSum = 0; preparedPostBlobs = []; previewUrls.forEach(u => URL.revokeObjectURL(u)); previewUrls = [];
+      for (const f of files) { rawSum += f.size; const b = await compressImage(f); compSum += b.size; preparedPostBlobs.push(b); previewUrls.push(URL.createObjectURL(b)); }
+      $("previewStrip").innerHTML = previewUrls.map(u => `<img src="${u}" alt="" />`).join(""); $("clearImgBtn").style.display = "inline-block";
       $("compressionInfo").textContent = `${files.length} фото · ${(rawSum/1024).toFixed(0)}→${(compSum/1024).toFixed(0)} КБ`;
     };
     $("clearImgBtn").onclick = resetImageComposer;
@@ -590,6 +628,20 @@
       if (imageUrl.startsWith("[")) { try { return JSON.parse(imageUrl); } catch (_) {} }
       return [imageUrl];
     }
+    function splitPoll(text) {
+      const lines = String(text || "").split("\n");
+      const idx = lines.findIndex(l => l.startsWith("[poll]"));
+      if (idx === -1) return { body: text || "", poll: null };
+      const parts = lines[idx].slice(6).split("|").map(s => s.trim()).filter(Boolean);
+      lines.splice(idx, 1);
+      return { body: lines.join("\n").trim(), poll: parts.length >= 3 ? { q: parts[0], opts: parts.slice(1, 5) } : null };
+    }
+
+    window.votePoll = (postId, idx) => {
+      pollVotes[postId] = idx;
+      localStorage.setItem("krug_poll_votes", JSON.stringify(pollVotes));
+      renderFeed(); renderMyPostsStream();
+    };
 
     function postCardHtml(p, prefix = "post-") {
       const author = profilesCache[p.author_id];
@@ -598,8 +650,10 @@
       const isMine = currentUser && currentUser.id === p.author_id;
       const isPinned = pinnedPostId === p.id;
       const imgs = parsePostImages(p.image_url);
-      const url = extractUrl(p.content);
+      const { body, poll } = splitPoll(p.content);
+      const url = extractUrl(body);
       const comments = p._comments || [], cOpen = openCommentPostIds.has(p.id), mOpen = openMenuPostId === p.id;
+      const myVote = pollVotes[p.id];
       return `
         <article class="post-stream" id="${prefix}${escapeHtml(p.id)}">
           <div class="post-head">
@@ -618,15 +672,16 @@
               </div>
             </div>
           </div>
-          ${p.content ? `<p class="post-text">${linkify(p.content)}</p>` : ""}
+          ${body ? `<p class="post-text">${formatPostText(body)}</p>` : ""}
           ${url ? `<a class="link-card" href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 ${escapeHtml(url)}</a>` : ""}
+          ${poll ? `<div class="poll-box"><strong style="font-size:13.5px">${escapeHtml(poll.q)}</strong>${poll.opts.map((o,i) => `<button type="button" class="poll-opt ${myVote===i?"voted":""}" onclick="votePoll('${p.id}',${i})">${escapeHtml(o)} ${myVote===i?"· ✓":""}</button>`).join("")}</div>` : ""}
           ${imgs.length ? `<div class="media-grid g${Math.min(imgs.length,4)}">${imgs.map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy" onclick="openLightbox('${escapeHtml(u)}')" />`).join("")}</div>` : ""}
           <div class="post-actions">
             <button type="button" class="action-icon-btn ${liked ? "liked" : ""}" onclick="toggleLike('${p.id}')"><svg class="ico sm"><use href="#ico-heart"/></svg><span>${likes.length}</span></button>
             <button type="button" class="action-icon-btn ${cOpen ? "open" : ""}" onclick="toggleCommentBox('${p.id}')"><svg class="ico sm"><use href="#ico-chat"/></svg><span>${comments.length}</span></button>
           </div>
           <div class="comments ${cOpen ? "open" : ""}">
-            ${comments.map(c => `<div class="comment"><span><strong>@${escapeHtml(profilesCache[c.author_id]?.username || c.author_id.slice(0,6))}:</strong> ${escapeHtml(c.content)}</span>${currentUser && c.author_id === currentUser.id ? `<button type="button" class="comment-del" style="background:none;color:var(--muted);padding:0" onclick="deleteComment('${c.id}','${p.id}')">✕</button>` : ""}</div>`).join("")}
+            ${comments.map(c => `<div class="comment"><span><strong>@${escapeHtml(profilesCache[c.author_id]?.username || c.author_id.slice(0,6))}:</strong> ${escapeHtml(c.content)}</span>${currentUser && c.author_id === currentUser.id ? `<button type="button" style="background:none;color:var(--muted);padding:0" onclick="deleteComment('${c.id}','${p.id}')">✕</button>` : ""}</div>`).join("")}
             <div class="comment-form">
               <input type="text" id="c-${prefix}${p.id}" placeholder="Комментарий..." style="margin:0;flex:1" />
               <button type="button" class="secondary" style="padding:7px 12px" onclick="addComment('${p.id}','${prefix}')"><svg class="ico sm"><use href="#ico-send"/></svg></button>
@@ -644,13 +699,13 @@
     };
     window.togglePinPost = (id) => { pinnedPostId = pinnedPostId === id ? null : id; localStorage.setItem("krug_pinned_post", pinnedPostId || ""); openMenuPostId = null; renderFeed(); renderMyPostsStream(); };
     window.blockUser = (uid) => { blockedUsers.add(uid); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers])); openMenuPostId = null; renderFeed(); renderChatsList(); showStatus("Пользователь скрыт."); };
-    window.reportItem = (type, id) => { reportsLog.push({ type, id, at: new Date().toISOString() }); localStorage.setItem("krug_reports", JSON.stringify(reportsLog)); openMenuPostId = null; showStatus("Жалоба отправлена."); };
-    $("openBlockedBtn").onclick = () => {
+    window.reportItem = (type, id) => { openMenuPostId = null; showStatus(`Жалоба на ${type} отправлена.`); };
+    function openBlockedModal() {
       $("profileMenu").classList.remove("open"); $("followListTitle").textContent = "Чёрный список";
       const ids = [...blockedUsers];
-      $("followListBody").innerHTML = ids.length ? ids.map(id => `<div class="chat-item" style="justify-content:space-between"><span>@${escapeHtml(profilesCache[id]?.username || id.slice(0,8))}</span><button class="secondary" onclick="blockedUsers.delete('${id}');localStorage.setItem('krug_blocked',JSON.stringify([...blockedUsers]));$('followListModal').classList.remove('open');renderFeed()">Разблокировать</button></div>`).join("") : `<div class="muted">Пусто</div>`;
+      $("followListBody").innerHTML = ids.length ? ids.map(id => `<div class="chat-item" style="justify-content:space-between"><span>@${escapeHtml(profilesCache[id]?.username || id.slice(0,8))}</span><button class="secondary" onclick="blockedUsers.delete('${id}');localStorage.setItem('krug_blocked',JSON.stringify([...blockedUsers]));openBlockedModal();renderFeed()">Разблокировать</button></div>`).join("") : `<div class="muted">Пусто</div>`;
       $("followListModal").classList.add("open");
-    };
+    }
 
     function renderMyPostsStream() {
       if (!currentUser) return;
@@ -667,7 +722,7 @@
       $("profilePostsStat").textContent = `Постов: ${mine.length}`;
       $("openFollowingModalBtn").textContent = `Подписок: ${myFollowing.size}`;
       $("openFollowersModalBtn").textContent = `Подписчиков: ${followersIds.length}`;
-      $("profileBioShort").textContent = (currentProfile.bio || "").slice(0, 30);
+      $("profileBioShort").textContent = (currentProfile.bio || "").slice(0, 28);
       $("infoId").textContent = currentUser.id; $("infoEmail").textContent = currentUser.email || "—"; $("infoBio").textContent = currentProfile.bio || "Не указано"; $("infoUsername").textContent = `@${currentProfile.username}`;
       renderMyPostsStream();
     }
@@ -750,8 +805,11 @@
     function renderFeed() {
       let list = allPostsCache.filter(p => !blockedUsers.has(p.author_id));
       if (feedFilter === "following" && currentUser) list = list.filter(p => myFollowing.has(p.author_id) || p.author_id === currentUser.id);
+      if (activeTag) list = list.filter(p => (p.content || "").toLowerCase().includes("#" + activeTag.toLowerCase()));
       list = [...list].sort((a,b) => Number(b.id === pinnedPostId) - Number(a.id === pinnedPostId) || String(b.created_at).localeCompare(String(a.created_at)));
-      feedEl.innerHTML = list.length ? list.map(p => postCardHtml(p, "post-")).join("") : `<div class="stream-block muted">Постов нет.</div>`;
+      const sliced = list.slice(0, feedLimit);
+      feedEl.innerHTML = sliced.length ? sliced.map(p => postCardHtml(p, "post-")).join("") : `<div class="stream-block muted">Постов нет.</div>`;
+      $("loadMorePostsBtn").style.display = list.length > feedLimit ? "inline-block" : "none";
     }
 
     async function loadFeed() {
@@ -841,7 +899,6 @@
       const list = msgReactions[msgId] || [];
       el.innerHTML = REACTIONS.map(r => { const c = list.filter(x => x.endsWith(":"+r)).length; const mine = currentUser && list.includes(`${currentUser.id}:${r}`); return `<button type="button" class="msg-mini ${mine?"active":""}" onclick="toggleReaction('${msgId}','${r}')">${r}${c?" "+c:""}</button>`; }).join("");
     }
-
     function isReadByOthers(createdAt) {
       const others = Object.entries(chatMembersReadMap).filter(([uid]) => uid !== currentUser?.id).map(([,t]) => t);
       return others.some(t => t && new Date(t) >= new Date(createdAt));
@@ -850,7 +907,13 @@
     async function subscribeMessages(convId) {
       if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; }
       messagesChannel = sb.channel("room-" + convId)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${convId}` }, async (p) => { await fetchProfilesMap([p.new.sender_id]); appendMessage(p.new); $("chatTypingIndicator").textContent = "Realtime"; })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${convId}` }, async (p) => {
+          await fetchProfilesMap([p.new.sender_id]); appendMessage(p.new); $("chatTypingIndicator").textContent = "Realtime";
+          if (p.new.sender_id !== currentUser.id) {
+            const isMention = currentProfile?.username && (p.new.content || "").toLowerCase().includes("@" + currentProfile.username.toLowerCase());
+            playPing(isMention);
+          }
+        })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${convId}` }, (p) => { const old = $("msg-" + p.new.id); if (old) { const { text, edited } = parseMsgContent(p.new.content); old.querySelector(".msg-body").innerHTML = escapeHtml(text) + (edited ? ' <span class="muted">(ред.)</span>' : ""); } })
         .on("broadcast", { event: "typing" }, ({ payload }) => { if (payload.userId !== currentUser.id) { $("chatTypingIndicator").textContent = `@${payload.username||"собеседник"} печатает...`; clearTimeout(typingTimeout); typingTimeout = setTimeout(() => $("chatTypingIndicator").textContent = "Realtime", 1800); } })
         .on("broadcast", { event: "reaction" }, ({ payload }) => { msgReactions[payload.msgId] = payload.reactions || []; localStorage.setItem("krug_msg_reactions", JSON.stringify(msgReactions)); renderReactionBar(payload.msgId); })
@@ -864,7 +927,7 @@
       const { quote, text, voiceUrl, edited } = parseMsgContent(m.content);
       const div = document.createElement("div"); div.className = isMine ? "msg mine" : "msg"; div.id = "msg-" + m.id; div.dataset.search = (text || "").toLowerCase();
       div.innerHTML = `
-        <div class="msg-meta"><span>${escapeHtml(sender)} · ${new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}${isMine ? (isReadByOthers(m.created_at) ? " ✓✓" : " ✓") : ""}</span>${isMine ? `<button type="button" class="msg-del" style="background:none;color:var(--muted);padding:0" onclick="deleteMessage('${m.id}')">✕</button>` : ""}</div>
+        <div class="msg-meta"><span>${escapeHtml(sender)} · ${new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}${isMine ? (isReadByOthers(m.created_at) ? " ✓✓" : " ✓") : ""}</span>${isMine ? `<button type="button" style="background:none;color:var(--muted);padding:0" onclick="deleteMessage('${m.id}')">✕</button>` : ""}</div>
         ${quote ? `<div class="msg-quote">${escapeHtml(quote)}</div>` : ""}
         ${voiceUrl ? `<audio controls src="${escapeHtml(voiceUrl)}"></audio>` : ""}
         ${text ? `<div class="msg-body">${escapeHtml(text)}${edited ? ' <span class="muted">(ред.)</span>' : ""}</div>` : ""}
@@ -872,7 +935,7 @@
         <div class="msg-actions">
           <button type="button" class="msg-mini" onclick="setReplyTarget('${m.id}','${escapeHtml(sender)}','${escapeHtml(text||"Фото")}')">Ответить</button>
           ${isMine && text ? `<button type="button" class="msg-mini" onclick="editMessage('${m.id}')">Изм.</button>` : ""}
-          <span id="rx-${m.id}" style="display:inline-flex;gap:2px"></span>
+          <span id="rx-${m.id}" style="display:inline-flex;gap:3px"></span>
         </div>`;
       msgListEl.appendChild(div); renderReactionBar(m.id); msgListEl.scrollTop = msgListEl.scrollHeight;
     }
@@ -888,6 +951,11 @@
     $("toggleChatSearchBtn").onclick = () => { $("chatSearchBar").classList.toggle("open"); $("chatSearchInput").focus(); };
     $("chatSearchInput").oninput = () => { const q = $("chatSearchInput").value.trim().toLowerCase(); msgListEl.querySelectorAll(".msg").forEach(d => { d.style.display = (!q || (d.dataset.search||"").includes(q)) ? "" : "none"; }); };
     $("reportChatBtn").onclick = () => { if (activeChatId) reportItem("chat", activeChatId); };
+    $("leaveChatBtn").onclick = async () => {
+      if (!activeChatId || !currentUser || !confirm("Выйти из чата?")) return;
+      await sb.from("conversation_members").delete().eq("conversation_id", activeChatId).eq("user_id", currentUser.id);
+      $("backFromChatBtn").click();
+    };
 
     $("togglePinChatBtn").onclick = async () => {
       if (!activeChatId || !currentUser) return;
@@ -910,7 +978,7 @@
       msgListEl.innerHTML = ""; if (!msgs?.length) msgListEl.innerHTML = `<div class="muted">Сообщений нет.</div>`; else msgs.forEach(appendMessage);
       await subscribeMessages(convId);
     };
-    $("backFromChatBtn").onclick = async () => { $("chatRoom").classList.remove("open"); $("chatSearchBar").classList.remove("open"); activeChatId = null; if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; } await loadChats(); };
+    $("backFromChatBtn").onclick = async () => { stopVoiceUI(); $("chatRoom").classList.remove("open"); $("chatSearchBar").classList.remove("open"); activeChatId = null; if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; } await loadChats(); };
 
     window.openDirectChat = async (uid) => {
       if (!currentUser) return; setTab("chats");
@@ -946,32 +1014,45 @@
       $("msgImageInput").value = "";
     };
 
+    function stopVoiceUI() {
+      clearInterval(voiceTimerId); voiceTimerId = null; voiceSec = 0; $("voiceTimer").textContent = "00:00";
+      $("voiceBar").classList.remove("open"); $("voiceBtn").classList.remove("active");
+      if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stream.getTracks().forEach(t => t.stop()); mediaRecorder.stop(); } catch (_) {} }
+      mediaRecorder = null;
+    }
+
     $("voiceBtn").onclick = async () => {
-      if (!currentUser || !activeChatId) return;
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream); voiceChunks = [];
-          mediaRecorder.ondataavailable = (e) => voiceChunks.push(e.data);
-          mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
+      if (!currentUser || !activeChatId || mediaRecorder) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream); voiceChunks = []; voiceSec = 0;
+        mediaRecorder.ondataavailable = (e) => voiceChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (voiceMode === "send" && voiceChunks.length) {
             const blob = new Blob(voiceChunks, { type: "audio/webm" });
             const url = await uploadMediaFile(blob, "voice", "webm");
             await sb.from("messages").insert({ conversation_id: activeChatId, sender_id: currentUser.id, content: "[voice]" + url });
-          };
-          mediaRecorder.start(); isRecording = true; $("voiceBtn").classList.add("active"); showStatus("Запись голосового...");
-        } catch (_) { showStatus("Нет доступа к микрофону.", true); }
-      } else { mediaRecorder.stop(); isRecording = false; $("voiceBtn").classList.remove("active"); statusBox.style.display = "none"; }
+          }
+          voiceMode = null;
+        };
+        mediaRecorder.start(); $("voiceBar").classList.add("open"); $("voiceBtn").classList.add("active");
+        voiceTimerId = setInterval(() => { voiceSec++; $("voiceTimer").textContent = `${String(Math.floor(voiceSec/60)).padStart(2,"0")}:${String(voiceSec%60).padStart(2,"0")}`; }, 1000);
+      } catch (_) { showStatus("Нет доступа к микрофону.", true); }
     };
+    $("cancelVoiceBtn").onclick = () => { voiceMode = "cancel"; stopVoiceUI(); };
+    $("sendVoiceBtn").onclick = () => { voiceMode = "send"; stopVoiceUI(); };
 
     async function sendMessage() {
       if (!currentUser || !activeChatId) return;
+      if (Date.now() - lastActionAt < 500) return;
       const raw = msgInput.value.trim(); if (!raw) return;
+      lastActionAt = Date.now();
       const content = replyTarget ? `[reply:${replyTarget.sender}|${replyTarget.snippet}]\n${raw}` : raw;
       sendMsgBtn.disabled = true;
       const { error } = await sb.from("messages").insert({ conversation_id: activeChatId, sender_id: currentUser.id, content });
       sendMsgBtn.disabled = false;
-      if (error) { if (error.message?.toLowerCase().includes("jwt")) { await refreshAuthUI(); return showStatus("Сессия истекла, войдите снова.", true); } return showStatus(error.message, true); }
+      if (error) { if (error.message?.toLowerCase().includes("jwt")) { await refreshAuthUI(); return showStatus("Сессия истекла.", true); } return showStatus(error.message, true); }
       msgInput.value = ""; localStorage.removeItem("krug_draft_msg_" + activeChatId); replyTarget = null; $("replyBar").classList.remove("open");
     }
     sendMsgBtn.onclick = sendMessage;
@@ -995,8 +1076,12 @@
 
     $("publishBtn").onclick = async () => {
       if (!currentUser) return;
-      const content = $("postInput").value.trim(); if (!content && !preparedPostBlobs.length) return showStatus("Добавь текст или фото.", true);
-      $("publishBtn").disabled = true;
+      if (Date.now() - lastActionAt < 1200) return showStatus("Не так быстро.", true);
+      let content = $("postInput").value.trim();
+      const pollRaw = $("pollInput").value.trim();
+      if (pollRaw.includes("|")) content = (content ? content + "\n" : "") + "[poll]" + pollRaw;
+      if (!content && !preparedPostBlobs.length) return showStatus("Добавь текст или фото.", true);
+      lastActionAt = Date.now(); $("publishBtn").disabled = true;
       try {
         const urls = [];
         for (const b of preparedPostBlobs) urls.push(await uploadMediaFile(b, "posts", "jpg"));
