@@ -18,7 +18,7 @@
       margin: 0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
       background: radial-gradient(circle at 18% -6%, rgba(139,92,246,0.16), transparent 46%),
                   radial-gradient(circle at 88% 8%, rgba(236,72,153,0.09), transparent 42%), var(--bg);
-      color: var(--text); padding-bottom: 96px; overscroll-behavior-x: none;
+      color: var(--text); padding-bottom: 96px; overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent;
     }
     .wrap { max-width: 760px; margin: 0 auto; padding: 0 14px 18px; }
     svg.ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; flex-shrink: 0; }
@@ -27,7 +27,8 @@
 
     .top-bar {
       position: sticky; top: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 11px 14px; margin: 0 -14px 6px; background: rgba(16,14,22,0.86); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
+      padding: 11px 14px; margin: 0 -14px 6px; background: rgba(16,14,22,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      transform: translateZ(0);
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar {
@@ -68,7 +69,7 @@
 
     button {
       background: linear-gradient(135deg,var(--purple),var(--purple-bright)); color: #fff; border: 0;
-      border-radius: 999px; padding: 9px 15px; font-weight: 600; font-size: 13.5px; cursor: pointer;
+      border-radius: 999px; padding: 9px 15px; font-weight: 600; font-size: 13.5px; cursor: pointer; touch-action: manipulation;
     }
     button:hover { filter: brightness(1.08); }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -90,7 +91,7 @@
     .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .profile-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(16,14,22,0.42),rgba(16,14,22,0.06) 50%,var(--bg) 100%); pointer-events: none; }
     .profile-overlay-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3; display: flex; justify-content: space-between; align-items: center; }
-    .glass-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,14,22,0.68); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; padding: 0; }
+    .glass-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,14,22,0.74); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; padding: 0; }
     .profile-identity { padding: 4px 16px 6px; }
     .profile-name-big { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15; }
 
@@ -107,7 +108,10 @@
     .section-heading { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px 4px; gap: 8px; }
     .section-heading h3 { margin: 0; font-size: 16px; }
 
-    .post-stream { padding: 15px 0 13px; border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+    .post-stream {
+      padding: 15px 0 13px; border-bottom: 1px solid var(--line); scroll-margin-top: 72px;
+      content-visibility: auto; contain-intrinsic-size: auto 320px;
+    }
     .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .post-author { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .post-text { white-space: pre-wrap; line-height: 1.5; margin: 0 0 10px; font-size: 15px; }
@@ -147,20 +151,20 @@
     .status.open { display: flex; }
     .status.err { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.55); color: #fecdd3; }
 
-    .chat-item { display: flex; align-items: center; gap: 11px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .chat-item { display: flex; align-items: center; gap: 11px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 66px; }
     .chat-meta { flex: 1; min-width: 0; }
     .chat-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .chat-preview { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
-    .chat-room { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+    .chat-room { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); flex-direction: column; padding-bottom: env(safe-area-inset-bottom); will-change: transform; }
     .chat-room.open { display: flex; }
-    .chat-room-head { display: flex; align-items: center; gap: 7px; padding: 10px 12px; background: rgba(16,14,22,0.94); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .chat-room-head { display: flex; align-items: center; gap: 7px; padding: 10px 12px; background: rgba(16,14,22,0.96); border-bottom: 1px solid var(--line); }
     .pinned-msg-bar { display: none; padding: 6px 12px; background: rgba(245,158,11,0.12); border-bottom: 1px solid rgba(245,158,11,0.35); font-size: 12px; color: #fde68a; }
     .pinned-msg-bar.open { display: block; }
     .chat-search-bar { display: none; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--bg-elev); }
     .chat-search-bar.open { display: block; }
-    .msg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 12px; }
-    .msg { max-width: 82%; padding: 9px 13px; border-radius: 18px; background: var(--bg-elev); border: 1px solid var(--line); align-self: flex-start; }
+    .msg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 12px; -webkit-overflow-scrolling: touch; }
+    .msg { max-width: 82%; padding: 9px 13px; border-radius: 18px; background: var(--bg-elev); border: 1px solid var(--line); align-self: flex-start; content-visibility: auto; contain-intrinsic-size: auto 64px; }
     .msg.mine { background: linear-gradient(135deg,rgba(139,92,246,0.4),rgba(168,85,247,0.24)); border-color: var(--line-strong); align-self: flex-end; }
     .msg-meta { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
     .msg-quote { font-size: 11.5px; color: #e9d5ff; background: rgba(255,255,255,0.06); border-left: 2px solid var(--purple-bright); padding: 3px 7px; border-radius: 7px; margin-bottom: 4px; }
@@ -170,7 +174,7 @@
     .msg-actions { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
 
     .msg-mini {
-      background: rgba(16,14,22,0.88); backdrop-filter: blur(12px);
+      background: rgba(16,14,22,0.88);
       border: 1px solid var(--line); color: var(--muted);
       padding: 3px 8px; font-size: 11px; border-radius: 12px; font-weight: 600;
     }
@@ -186,25 +190,26 @@
 
     .reply-bar { display: none; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(139,92,246,0.14); border-top: 1px solid var(--line-strong); font-size: 12px; }
     .reply-bar.open { display: flex; }
-    .chat-room-bar { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: rgba(16,14,22,0.95); border-top: 1px solid var(--line); }
+    .chat-room-bar { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: rgba(16,14,22,0.96); border-top: 1px solid var(--line); }
 
-    .fab-chat { position: fixed; right: 16px; bottom: 86px; z-index: 28; width: 52px; height: 52px; border-radius: 50%; display: none; place-items: center; background: linear-gradient(135deg,var(--purple),var(--pink)); }
+    .fab-chat { position: fixed; right: 16px; bottom: 86px; z-index: 28; width: 52px; height: 52px; border-radius: 50%; display: none; place-items: center; background: linear-gradient(135deg,var(--purple),var(--pink)); transform: translateZ(0); }
     .fab-chat.visible { display: grid; }
 
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(8,7,12,0.78); backdrop-filter: blur(8px); align-items: flex-end; justify-content: center; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(8,7,12,0.82); align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet { width: 100%; max-width: 760px; max-height: 86vh; overflow-y: auto; background: var(--bg-elev); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 16px; }
+    .modal-sheet { width: 100%; max-width: 760px; max-height: 86vh; overflow-y: auto; background: var(--bg-elev); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 16px; will-change: transform; }
 
-    .lightbox { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(6,5,10,0.94); backdrop-filter: blur(12px); flex-direction: column; }
+    .lightbox { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(6,5,10,0.95); flex-direction: column; }
     .lightbox.open { display: flex; }
     .lightbox-top { display: flex; justify-content: space-between; padding: 12px 14px; }
     .lightbox-stage { flex: 1; display: grid; place-items: center; overflow: auto; padding: 10px; }
-    .lightbox-stage img { max-width: 100%; max-height: 84vh; border-radius: 12px; transition: transform .2s; }
+    .lightbox-stage img { max-width: 100%; max-height: 84vh; border-radius: 12px; transition: transform .18s ease-out; will-change: transform; }
     .lightbox-stage img.zoomed { transform: scale(1.85); cursor: zoom-out; }
 
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; justify-content: space-around; align-items: center;
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(16,14,22,0.93); backdrop-filter: blur(16px); border-top: 1px solid var(--line);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(16,14,22,0.96); border-top: 1px solid var(--line);
+      transform: translateZ(0);
     }
     .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; color: var(--muted); padding: 5px 8px; border-radius: 14px; font-size: 10.5px; min-width: 54px; }
     .nav-btn.active-chats { background: var(--purple-soft); color: #fff; }
@@ -458,10 +463,18 @@
     let mediaRecorder = null, voiceChunks = [], voiceSec = 0, voiceTimerId = null, voiceMode = null, voicePaused = false;
     let lastSeenActivityAt = localStorage.getItem("krug_seen_activity") || "1970-01-01T00:00:00Z";
     let msgReactions = JSON.parse(localStorage.getItem("krug_msg_reactions") || "{}");
+    let feedReloadTimer = null, activityBadgeTimer = null, profileDirty = true;
 
     const $ = (id) => document.getElementById(id);
     const statusBox = $("statusBox"), feedEl = $("feed"), chatListEl = $("chatList"), activityListEl = $("activityList");
     const msgListEl = $("msgList"), msgInput = $("msgInput"), sendMsgBtn = $("sendMsgBtn");
+
+    function debounce(fn, delay, slot) {
+      return () => {
+        if (slot === "feed") { clearTimeout(feedReloadTimer); feedReloadTimer = setTimeout(fn, delay); }
+        else { clearTimeout(activityBadgeTimer); activityBadgeTimer = setTimeout(fn, delay); }
+      };
+    }
 
     function bindRetryBtn() {
       const btn = $("retryStatusBtn");
@@ -553,11 +566,14 @@
     $("myTabSavedBtn").onclick = () => { myTab = "saved"; $("myTabPostsBtn").classList.remove("active"); $("myTabSavedBtn").classList.add("active"); renderMyPostsStream(); };
 
     new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting && activeTab === "feed" && allPostsCache.length > feedLimit) { feedLimit += PAGE_SIZE; renderFeed(); }
-    }, { rootMargin: "220px" }).observe($("feedSentinel"));
+      if (entries[0]?.isIntersecting && activeTab === "feed" && allPostsCache.length > feedLimit) { feedLimit += PAGE_SIZE; requestAnimationFrame(renderFeed); }
+    }, { rootMargin: "260px" }).observe($("feedSentinel"));
 
     document.addEventListener("click", (e) => {
-      if (openMenuPostId && !e.target.closest(".menu-wrap")) { openMenuPostId = null; renderFeed(); renderMyPostsStream(); }
+      if (openMenuPostId && !e.target.closest(".menu-wrap")) {
+        openMenuPostId = null;
+        document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open"));
+      }
       if (!e.target.closest("#profileMenuBtn") && !e.target.closest("#profileMenu") && !e.target.closest("#quickMenuBtn")) $("profileMenu").classList.remove("open");
     });
 
@@ -601,7 +617,7 @@
       else if (tab === "activity") {
         $("headerBadge").textContent = "Актив"; $("headerBadge").className = "pill pill-pin";
         lastSeenActivityAt = new Date().toISOString(); localStorage.setItem("krug_seen_activity", lastSeenActivityAt); $("navActivityBadge").style.display = "none"; loadActivity();
-      } else { $("headerBadge").textContent = "Профиль"; $("headerBadge").className = "pill pill-group"; updateProfileView(); }
+      } else { $("headerBadge").textContent = "Профиль"; $("headerBadge").className = "pill pill-group"; if (profileDirty) updateProfileView(); }
     }
 
     let sx = 0, sy = 0;
@@ -685,8 +701,8 @@
       lines.splice(idx, 1);
       return { body: lines.join("\n").trim(), poll: parts.length >= 3 ? { q: parts[0], opts: parts.slice(1, 5) } : null };
     }
-    window.votePoll = (postId, idx) => { pollVotes[postId] = idx; localStorage.setItem("krug_poll_votes", JSON.stringify(pollVotes)); renderFeed(); renderMyPostsStream(); };
-    window.toggleSavePost = (id) => { savedPosts.has(id) ? savedPosts.delete(id) : savedPosts.add(id); localStorage.setItem("krug_saved_posts", JSON.stringify([...savedPosts])); openMenuPostId = null; renderFeed(); renderMyPostsStream(); showStatus(savedPosts.has(id) ? "В избранном." : "Убрано из избранного."); };
+    window.votePoll = (postId, idx) => { pollVotes[postId] = idx; localStorage.setItem("krug_poll_votes", JSON.stringify(pollVotes)); renderFeed(); if (activeTab === "profile") renderMyPostsStream(); };
+    window.toggleSavePost = (id) => { savedPosts.has(id) ? savedPosts.delete(id) : savedPosts.add(id); localStorage.setItem("krug_saved_posts", JSON.stringify([...savedPosts])); openMenuPostId = null; renderFeed(); if (activeTab === "profile") renderMyPostsStream(); showStatus(savedPosts.has(id) ? "В избранном." : "Убрано из избранного."); };
 
     function postCardHtml(p, prefix = "post-") {
       const author = profilesCache[p.author_id];
@@ -721,7 +737,7 @@
           ${body ? `<p class="post-text">${formatPostText(body)}</p>` : ""}
           ${url ? `<a class="link-card" href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 ${escapeHtml(url)}</a>` : ""}
           ${poll ? `<div class="poll-box"><strong style="font-size:13.5px">${escapeHtml(poll.q)}</strong>${poll.opts.map((o,i) => `<button type="button" class="poll-opt ${myVote===i?"voted":""}" onclick="votePoll('${p.id}',${i})">${escapeHtml(o)} ${myVote===i?"· ✓":""}</button>`).join("")}</div>` : ""}
-          ${imgs.length ? `<div class="media-grid g${Math.min(imgs.length,4)}">${imgs.map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy" onclick="openLightbox('${escapeHtml(u)}')" onerror="this.remove()" />`).join("")}</div>` : ""}
+          ${imgs.length ? `<div class="media-grid g${Math.min(imgs.length,4)}">${imgs.map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy" decoding="async" onclick="openLightbox('${escapeHtml(u)}')" onerror="this.remove()" />`).join("")}</div>` : ""}
           <div class="post-actions">
             <button type="button" class="action-icon-btn ${liked ? "liked" : ""}" onclick="toggleLike('${p.id}')"><svg class="ico sm"><use href="#ico-heart"/></svg><span>${likes.length}</span></button>
             <button type="button" class="action-icon-btn ${cOpen ? "open" : ""}" onclick="toggleCommentBox('${p.id}')"><svg class="ico sm"><use href="#ico-chat"/></svg><span>${comments.length}</span></button>
@@ -743,7 +759,7 @@
       $("followListBody").innerHTML = `<div class="muted" style="margin-bottom:10px">${escapeHtml(u?.bio || "Нет описания")}</div><div class="row"><button onclick="openDirectChat('${uid}');$('followListModal').classList.remove('open')">Написать</button><button class="secondary" onclick="toggleFollow('${uid}');$('followListModal').classList.remove('open')">${myFollowing.has(uid) ? "Отписаться" : "Подписаться"}</button></div>`;
       $("followListModal").classList.add("open");
     };
-    window.togglePinPost = (id) => { pinnedPostId = pinnedPostId === id ? null : id; localStorage.setItem("krug_pinned_post", pinnedPostId || ""); openMenuPostId = null; renderFeed(); renderMyPostsStream(); };
+    window.togglePinPost = (id) => { pinnedPostId = pinnedPostId === id ? null : id; localStorage.setItem("krug_pinned_post", pinnedPostId || ""); openMenuPostId = null; renderFeed(); if (activeTab === "profile") renderMyPostsStream(); };
     window.blockUser = async (uid) => {
       blockedUsers.add(uid); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers])); openMenuPostId = null; renderFeed(); renderChatsList(); showStatus("Пользователь скрыт.");
       await safeQuery(sb.from("blocks").insert({ blocker_id: currentUser.id, blocked_id: uid }));
@@ -783,6 +799,7 @@
       $("openFollowersModalBtn").textContent = `Подписчиков: ${followersIds.length}`;
       $("profileBioShort").textContent = (currentProfile.bio || "").slice(0, 28);
       $("infoId").textContent = currentUser.id; $("infoEmail").textContent = currentUser.email || "—"; $("infoBio").textContent = currentProfile.bio || "Не указано"; $("infoUsername").textContent = `@${currentProfile.username}`;
+      profileDirty = false;
       renderMyPostsStream();
     }
 
@@ -803,24 +820,27 @@
         if (f) { const comp = await compressImage(f, 900, 0.85); avatar_url = await uploadMediaFile(comp.blob, "avatars", comp.ext); }
         const { data, error } = await sb.from("profiles").update({ full_name, bio, avatar_url }).eq("id", currentUser.id).select().single();
         if (error) throw error;
-        currentProfile = data; profilesCache[data.id] = data; $("editProfileModal").classList.remove("open"); syncUserAvatars(); updateProfileView(); showStatus("Сохранено.");
+        currentProfile = data; profilesCache[data.id] = data; $("editProfileModal").classList.remove("open"); syncUserAvatars(); profileDirty = true; updateProfileView(); showStatus("Сохранено.");
       } catch (e) { showStatus(e.message, true, () => $("saveProfileBtn").click()); }
     };
 
     async function subscribePresence() {
       if (!currentUser || presenceChannel) return;
       presenceChannel = sb.channel("krug-online", { config: { presence: { key: currentUser.id } } })
-        .on("presence", { event: "sync" }, () => { onlineUserIds = new Set(Object.keys(presenceChannel.presenceState())); renderChatsList(); })
+        .on("presence", { event: "sync" }, () => { onlineUserIds = new Set(Object.keys(presenceChannel.presenceState())); if (activeTab === "chats") renderChatsList(); })
         .subscribe(async (s) => { if (s === "SUBSCRIBED") await presenceChannel.track({ at: Date.now() }); });
     }
+
+    const debouncedLoadFeed = debounce(loadFeed, 320, "feed");
+    const debouncedActivityBadge = debounce(refreshActivityBadge, 450, "badge");
 
     async function subscribeFeedRealtime() {
       if (feedChannel) return;
       feedChannel = sb.channel("krug-feed-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => loadFeed())
-        .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => { loadFeed(); refreshActivityBadge(); })
-        .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => { loadFeed(); refreshActivityBadge(); })
-        .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, () => { refreshAuthUI(); refreshActivityBadge(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, debouncedLoadFeed)
+        .on("postgres_changes", { event: "*", schema: "public", table: "likes" }, () => { debouncedLoadFeed(); debouncedActivityBadge(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, () => { debouncedLoadFeed(); debouncedActivityBadge(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "follows" }, () => { refreshAuthUI(); debouncedActivityBadge(); })
         .subscribe();
     }
 
@@ -855,16 +875,26 @@
         (fg.data || []).forEach(x => myFollowing.add(x.following_id));
         followersIds = (fr.data || []).map(x => x.follower_id);
         (bl.data || []).forEach(x => blockedUsers.add(x.blocked_id));
-        subscribePresence(); await loadChats(); updateProfileView(); refreshActivityBadge();
+        profileDirty = true;
+        subscribePresence(); await loadChats(); if (activeTab === "profile") updateProfileView(); refreshActivityBadge();
       } else {
         currentProfile = null; $("authCard").style.display = "block"; $("bottomNav").style.display = "none";
         $("openCreateChatBtn").classList.remove("visible"); setTab("feed"); $("sessionInfo").textContent = "Гостевой режим";
       }
     }
 
-    window.togglePostMenu = (id, e) => { e.stopPropagation(); openMenuPostId = openMenuPostId === id ? null : id; renderFeed(); renderMyPostsStream(); };
-    window.toggleCommentBox = (id) => { if (!currentUser) return showStatus("Войдите.", true); openCommentPostIds.has(id) ? openCommentPostIds.delete(id) : openCommentPostIds.add(id); renderFeed(); renderMyPostsStream(); };
-    window.copyPostLink = async (id) => { openMenuPostId = null; renderFeed(); renderMyPostsStream(); try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#post-${id}`); showStatus("Ссылка скопирована."); } catch (_) {} };
+    window.togglePostMenu = (id, e) => {
+      e.stopPropagation();
+      const next = openMenuPostId === id ? null : id;
+      openMenuPostId = next;
+      document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open"));
+      if (next) {
+        const el = document.querySelector(`#post-${id} .post-menu, #my-post-${id} .post-menu`);
+        if (el) el.classList.add("open");
+      }
+    };
+    window.toggleCommentBox = (id) => { if (!currentUser) return showStatus("Войдите.", true); openCommentPostIds.has(id) ? openCommentPostIds.delete(id) : openCommentPostIds.add(id); renderFeed(); if (activeTab === "profile") renderMyPostsStream(); };
+    window.copyPostLink = async (id) => { openMenuPostId = null; document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open")); try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#post-${id}`); showStatus("Ссылка скопирована."); } catch (_) {} };
     window.openEditPostModal = (id) => { openMenuPostId = null; const p = allPostsCache.find(x => x.id === id); if (!p) return; editingPostId = id; $("editPostInput").value = p.content || ""; $("removePostImgCheckbox").checked = false; $("editPostModal").classList.add("open"); };
     $("saveEditPostBtn").onclick = async () => {
       if (!editingPostId || !currentUser) return;
@@ -890,7 +920,7 @@
     async function loadFeed() {
       const { data: posts, error } = await sb.from("posts").select("id,author_id,content,image_url,created_at,edited_at").order("created_at", { ascending: false });
       if (error) return showStatus(error.message, true, loadFeed);
-      if (!posts?.length) { allPostsCache = []; renderFeed(); renderMyPostsStream(); return; }
+      if (!posts?.length) { allPostsCache = []; profileDirty = true; renderFeed(); if (activeTab === "profile") renderMyPostsStream(); return; }
       const ids = posts.map(p => p.id);
       const [lk, cm] = await Promise.all([
         safeQuery(sb.from("likes").select("post_id,user_id").in("post_id", ids)),
@@ -901,7 +931,9 @@
       (lk.data||[]).forEach(x => (lMap[x.post_id] = lMap[x.post_id] || []).push(x.user_id));
       (cm.data||[]).forEach(x => (cMap[x.post_id] = cMap[x.post_id] || []).push(x));
       allPostsCache = posts.map(p => ({ ...p, _likes: lMap[p.id] || [], _comments: cMap[p.id] || [] }));
-      renderFeed(); updateProfileView(); refreshActivityBadge();
+      profileDirty = true;
+      requestAnimationFrame(() => { renderFeed(); if (activeTab === "profile") updateProfileView(); });
+      refreshActivityBadge();
     }
 
     async function loadActivity() {
@@ -1033,7 +1065,7 @@
         ${quote ? `<div class="msg-quote">${escapeHtml(quote)}</div>` : ""}
         ${voiceUrl ? `<audio controls src="${escapeHtml(voiceUrl)}"></audio>` : ""}
         ${text ? `<div class="msg-body">${escapeHtml(text)}${edited ? ' <span class="muted">(ред.)</span>' : ""}</div>` : ""}
-        ${m.image_url ? `<img class="msg-img" src="${escapeHtml(m.image_url)}" alt="" onclick="openLightbox('${escapeHtml(m.image_url)}')" onerror="this.remove()" />` : ""}
+        ${m.image_url ? `<img class="msg-img" src="${escapeHtml(m.image_url)}" alt="" loading="lazy" decoding="async" onclick="openLightbox('${escapeHtml(m.image_url)}')" onerror="this.remove()" />` : ""}
         <div class="msg-actions">
           <button type="button" class="msg-mini" onclick="setReplyTarget('${m.id}','${escapeHtml(sender)}','${escapeHtml(text||"Фото")}')">Ответить</button>
           <button type="button" class="msg-mini" onclick="forwardMessage('${escapeHtml(text||voiceUrl||"")}')">Переслать</button>
@@ -1041,7 +1073,8 @@
           ${isMine && text ? `<button type="button" class="msg-mini" onclick="editMessage('${m.id}')">Изм.</button>` : ""}
           <span id="rx-${m.id}" style="display:inline-flex;gap:3px"></span>
         </div>`;
-      msgListEl.appendChild(div); renderReactionBar(m.id); msgListEl.scrollTop = msgListEl.scrollHeight;
+      msgListEl.appendChild(div); renderReactionBar(m.id);
+      requestAnimationFrame(() => { msgListEl.scrollTop = msgListEl.scrollHeight; });
     }
 
     window.editMessage = async (id) => {
