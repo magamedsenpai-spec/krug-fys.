@@ -511,7 +511,7 @@
       }
     }
 
-    function setAvatarEl(el, p, fallback) { el.innerHTML = p?.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />` : initials(p?.username || fallback); }
+    function setAvatarEl(el, p, fallback) { if (!el) return; el.innerHTML = p?.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />` : initials(p?.username || fallback); }
     function syncUserAvatars() { setAvatarEl($("headerAvatar"), currentProfile, "К"); setAvatarEl($("navProfileAvatar"), currentProfile, "К"); }
 
     window.filterByTag = (tag) => { activeTag = activeTag === tag ? null : tag; $("activeTagPill").textContent = `#${activeTag} ✕`; $("activeTagPill").style.display = activeTag ? "inline-flex" : "none"; renderFeed(); };
@@ -768,7 +768,8 @@
       const list = myTab === "saved"
         ? allPostsCache.filter(p => savedPosts.has(p.id))
         : allPostsCache.filter(p => p.author_id === currentUser.id).sort((a,b) => Number(b.id === pinnedPostId) - Number(a.id === pinnedPostId));
-      $("myPostsCount").textContent = String(list.length);
+      const statEl = $("profilePostsStat");
+      if (statEl && myTab === "posts") statEl.textContent = `Постов: ${list.length}`;
       $("myPostsStream").innerHTML = list.length ? list.map(p => postCardHtml(p, "my-post-")).join("") : `<div class="stream-block muted">Пусто.</div>`;
     }
     function updateProfileView() {
