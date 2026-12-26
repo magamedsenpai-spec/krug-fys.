@@ -23,7 +23,7 @@
       color: var(--text);
     }
     .wrap {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -34,10 +34,15 @@
       gap: 12px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     h1 { margin: 0; font-size: 22px; }
     .muted { color: var(--muted); font-size: 13px; }
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -55,10 +60,7 @@
       font-size: 15px;
       margin-bottom: 10px;
     }
-    input[type="file"] {
-      padding: 8px;
-      font-size: 14px;
-    }
+    input[type="file"] { padding: 8px; font-size: 14px; }
     textarea { min-height: 84px; resize: vertical; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button {
@@ -71,10 +73,8 @@
       cursor: pointer;
     }
     button:disabled { opacity: .6; cursor: not-allowed; }
-    button.secondary {
-      background: #232836;
-      color: var(--text);
-    }
+    button.secondary { background: #232836; color: var(--text); }
+    button.active-tab { outline: 2px solid var(--accent); }
     button.danger {
       background: transparent;
       color: var(--danger);
@@ -97,10 +97,7 @@
       margin-bottom: 10px;
       display: block;
     }
-    .preview-box {
-      margin-bottom: 10px;
-      display: none;
-    }
+    .preview-box { margin-bottom: 10px; display: none; }
     .preview-box img {
       width: 100%;
       max-height: 260px;
@@ -124,6 +121,52 @@
       display: none;
     }
     .status.err { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .chat-layout { grid-template-columns: 1fr; }
+    }
+    .chat-item {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #12151c;
+    }
+    .chat-item.active {
+      border-color: var(--accent);
+      background: #182221;
+    }
+    .msg-list {
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: #101318;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #202533;
+      align-self: flex-start;
+    }
+    .msg.mine {
+      background: #183a2d;
+      border: 1px solid rgba(62,207,142,.4);
+      align-self: flex-end;
+    }
+    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .msg-body { white-space: pre-wrap; word-break: break-word; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -135,6 +178,11 @@
       </div>
       <button class="secondary" id="logoutBtn" style="display:none">Выйти</button>
     </header>
+
+    <div class="nav" id="mainNav" style="display:none">
+      <button class="secondary active-tab" id="tabFeedBtn">Лента</button>
+      <button class="secondary" id="tabChatsBtn">Чаты</button>
+    </div>
 
     <div class="status" id="statusBox"></div>
 
@@ -150,22 +198,50 @@
       </div>
     </section>
 
-    <!-- Создание поста -->
-    <section class="card" id="composerCard" style="display:none">
-      <h2 style="margin:0 0 10px;font-size:18px">Новый пост</h2>
-      <textarea id="postInput" placeholder="Что нового в Круге?"></textarea>
-      <input type="file" id="imageInput" accept="image/*" />
-      <div class="preview-box" id="previewBox">
-        <img id="previewImg" alt="Предпросмотр" />
-      </div>
-      <div class="row">
-        <button id="publishBtn">Опубликовать</button>
-        <button type="button" class="secondary" id="clearImgBtn" style="display:none">Убрать фото</button>
-      </div>
-    </section>
+    <!-- Раздел ленты -->
+    <div id="feedSection">
+      <section class="card" id="composerCard" style="display:none">
+        <h2 style="margin:0 0 10px;font-size:18px">Новый пост</h2>
+        <textarea id="postInput" placeholder="Что нового в Круге?"></textarea>
+        <input type="file" id="imageInput" accept="image/*" />
+        <div class="preview-box" id="previewBox">
+          <img id="previewImg" alt="Предпросмотр" />
+        </div>
+        <div class="row">
+          <button id="publishBtn">Опубликовать</button>
+          <button type="button" class="secondary" id="clearImgBtn" style="display:none">Убрать фото</button>
+        </div>
+      </section>
+      <section id="feed"></section>
+    </div>
 
-    <!-- Лента -->
-    <section id="feed"></section>
+    <!-- Раздел чатов -->
+    <div id="chatsSection" style="display:none">
+      <section class="card">
+        <h2 style="margin:0 0 10px;font-size:18px">Новый чат или беседа</h2>
+        <input type="text" id="chatUsersInput" placeholder="Никнеймы через запятую (например: alex, ivan_12a4)" />
+        <input type="text" id="chatTitleInput" placeholder="Название беседы (необязательно, для личного можно пустым)" />
+        <button id="createChatBtn">Создать чат</button>
+      </section>
+
+      <div class="chat-layout">
+        <section class="card" style="margin:0">
+          <div class="muted" style="margin-bottom:8px">Диалоги</div>
+          <div id="chatList"><div class="muted">Загрузка...</div></div>
+        </section>
+
+        <section class="card" style="margin:0">
+          <div id="chatHeader" style="font-weight:700;margin-bottom:10px">Выберите чат</div>
+          <div class="msg-list" id="msgList">
+            <div class="muted">Откройте чат слева или создайте новый.</div>
+          </div>
+          <div class="row">
+            <input type="text" id="msgInput" placeholder="Написать сообщение..." style="margin:0;flex:1" disabled />
+            <button id="sendMsgBtn" disabled>Отправить</button>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -178,10 +254,18 @@
     let currentUser = null;
     let myFollowing = new Set();
     let previewObjectUrl = null;
+    let activeChatId = null;
+    let messagesChannel = null;
+    let profilesCache = {};
 
     const statusBox = document.getElementById("statusBox");
     const sessionInfo = document.getElementById("sessionInfo");
     const authCard = document.getElementById("authCard");
+    const mainNav = document.getElementById("mainNav");
+    const tabFeedBtn = document.getElementById("tabFeedBtn");
+    const tabChatsBtn = document.getElementById("tabChatsBtn");
+    const feedSection = document.getElementById("feedSection");
+    const chatsSection = document.getElementById("chatsSection");
     const composerCard = document.getElementById("composerCard");
     const logoutBtn = document.getElementById("logoutBtn");
     const feedEl = document.getElementById("feed");
@@ -190,16 +274,18 @@
     const previewImg = document.getElementById("previewImg");
     const clearImgBtn = document.getElementById("clearImgBtn");
     const publishBtn = document.getElementById("publishBtn");
+    const chatListEl = document.getElementById("chatList");
+    const chatHeaderEl = document.getElementById("chatHeader");
+    const msgListEl = document.getElementById("msgList");
+    const msgInput = document.getElementById("msgInput");
+    const sendMsgBtn = document.getElementById("sendMsgBtn");
 
     function showStatus(msg, isError = false) {
       statusBox.textContent = msg;
       statusBox.className = isError ? "status err" : "status";
       statusBox.style.display = "block";
     }
-
-    function clearStatus() {
-      statusBox.style.display = "none";
-    }
+    function clearStatus() { statusBox.style.display = "none"; }
 
     function escapeHtml(s) {
       return String(s || "")
@@ -208,6 +294,20 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    function setTab(tab) {
+      const isFeed = tab === "feed";
+      feedSection.style.display = isFeed ? "block" : "none";
+      chatsSection.style.display = isFeed ? "none" : "block";
+      tabFeedBtn.classList.toggle("active-tab", isFeed);
+      tabChatsBtn.classList.toggle("active-tab", !isFeed);
+      if (!isFeed && currentUser) {
+        loadChats();
+      }
+    }
+
+    tabFeedBtn.onclick = () => setTab("feed");
+    tabChatsBtn.onclick = () => setTab("chats");
 
     function resetImageComposer() {
       imageInput.value = "";
@@ -239,44 +339,37 @@
     async function uploadPostImage(file) {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const filePath = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-      const { error } = await sb.storage
-        .from(MEDIA_BUCKET)
-        .upload(filePath, file, { cacheControl: "3600", upsert: false });
-
+      const { error } = await sb.storage.from(MEDIA_BUCKET).upload(filePath, file, { cacheControl: "3600", upsert: false });
       if (error) throw error;
-
       const { data } = sb.storage.from(MEDIA_BUCKET).getPublicUrl(filePath);
       return data.publicUrl;
     }
 
     async function ensureProfile(user, preferredUsername) {
-      const { data: existing } = await sb
-        .from("profiles")
-        .select("id, username")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (existing) return existing;
-
+      const { data: existing } = await sb.from("profiles").select("id, username").eq("id", user.id).maybeSingle();
+      if (existing) {
+        profilesCache[existing.id] = existing;
+        return existing;
+      }
       const base = (preferredUsername || user.email.split("@")[0] || "user")
-        .toLowerCase()
-        .replace(/[^a-z0-9_]/g, "_")
-        .slice(0, 18) || "user";
+        .toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 18) || "user";
       const username = `${base}_${user.id.slice(0, 4)}`;
-
       const { data, error } = await sb
         .from("profiles")
-        .insert({
-          id: user.id,
-          username,
-          full_name: preferredUsername || base
-        })
-        .select()
-        .single();
-
+        .insert({ id: user.id, username, full_name: preferredUsername || base })
+        .select().single();
       if (error) throw error;
+      profilesCache[data.id] = data;
       return data;
+    }
+
+    async function fetchProfilesMap(ids) {
+      const missing = [...new Set(ids.filter(id => id && !profilesCache[id]))];
+      if (missing.length) {
+        const { data } = await sb.from("profiles").select("id, username, full_name").in("id", missing);
+        (data || []).forEach(p => { profilesCache[p.id] = p; });
+      }
+      return profilesCache;
     }
 
     async function refreshAuthUI() {
@@ -287,59 +380,46 @@
       if (currentUser) {
         authCard.style.display = "none";
         composerCard.style.display = "block";
+        mainNav.style.display = "flex";
         logoutBtn.style.display = "inline-block";
 
         const profile = await ensureProfile(currentUser);
         sessionInfo.textContent = `@${profile.username} (${currentUser.email})`;
 
-        const { data: follows } = await sb
-          .from("follows")
-          .select("following_id")
-          .eq("follower_id", currentUser.id);
+        const { data: follows } = await sb.from("follows").select("following_id").eq("follower_id", currentUser.id);
         (follows || []).forEach(f => myFollowing.add(f.following_id));
       } else {
         authCard.style.display = "block";
         composerCard.style.display = "none";
+        mainNav.style.display = "none";
         logoutBtn.style.display = "none";
-        sessionInfo.textContent = "Гостевой режим (войдите, чтобы писать посты)";
+        setTab("feed");
+        sessionInfo.textContent = "Гостевой режим (войдите, чтобы писать посты и чатиться)";
       }
     }
 
     async function loadFeed() {
       const { data: posts, error } = await sb
-        .from("posts")
-        .select("id, author_id, content, image_url, created_at")
+        .from("posts").select("id, author_id, content, image_url, created_at")
         .order("created_at", { ascending: false });
 
-      if (error) {
-        showStatus("Ошибка загрузки ленты: " + error.message, true);
-        return;
-      }
-
-      if (!posts || posts.length === 0) {
+      if (error) return showStatus("Ошибка загрузки ленты: " + error.message, true);
+      if (!posts?.length) {
         feedEl.innerHTML = `<div class="card muted">Постов пока нет. Будь первым!</div>`;
         return;
       }
 
-      const authorIds = [...new Set(posts.map(p => p.author_id))];
       const postIds = posts.map(p => p.id);
-
-      const [profilesRes, likesRes, commentsRes] = await Promise.all([
-        sb.from("profiles").select("id, username, full_name").in("id", authorIds),
+      const [likesRes, commentsRes] = await Promise.all([
         sb.from("likes").select("post_id, user_id").in("post_id", postIds),
         sb.from("comments").select("id, post_id, author_id, content, created_at").in("post_id", postIds).order("created_at", { ascending: true })
       ]);
 
-      const profilesMap = {};
-      (profilesRes.data || []).forEach(pr => { profilesMap[pr.id] = pr; });
-
-      const commentAuthorIds = [...new Set((commentsRes.data || []).map(c => c.author_id))];
-      if (commentAuthorIds.length) {
-        const { data: extraProfiles } = await sb.from("profiles").select("id, username").in("id", commentAuthorIds);
-        (extraProfiles || []).forEach(pr => {
-          if (!profilesMap[pr.id]) profilesMap[pr.id] = pr;
-        });
-      }
+      const allIds = [
+        ...posts.map(p => p.author_id),
+        ...(commentsRes.data || []).map(c => c.author_id)
+      ];
+      await fetchProfilesMap(allIds);
 
       const likesByPost = {};
       (likesRes.data || []).forEach(l => {
@@ -354,7 +434,7 @@
       });
 
       feedEl.innerHTML = posts.map(p => {
-        const author = profilesMap[p.author_id];
+        const author = profilesCache[p.author_id];
         const authorName = author ? `@${author.username}` : p.author_id.slice(0, 8);
         const postLikes = likesByPost[p.id] || [];
         const likedByMe = currentUser && postLikes.includes(currentUser.id);
@@ -371,6 +451,7 @@
               </div>
               <div class="row">
                 ${currentUser && !isMine ? `
+                  <button class="secondary" onclick="openDirectChat('${p.author_id}')">Написать</button>
                   <button class="secondary" onclick="toggleFollow('${p.author_id}')">
                     ${isFollowing ? "Отписаться" : "Подписаться"}
                   </button>` : ""}
@@ -386,7 +467,7 @@
             </div>
             <div class="comments">
               ${postComments.map(c => {
-                const cAuthor = profilesMap[c.author_id]?.username || c.author_id.slice(0, 6);
+                const cAuthor = profilesCache[c.author_id]?.username || c.author_id.slice(0, 6);
                 return `<div class="comment"><strong>@${escapeHtml(cAuthor)}:</strong> ${escapeHtml(c.content)}</div>`;
               }).join("")}
               ${currentUser ? `
@@ -400,21 +481,201 @@
       }).join("");
     }
 
+    async function loadChats() {
+      if (!currentUser) return;
+      const { data: myMemberships, error } = await sb
+        .from("conversation_members").select("conversation_id").eq("user_id", currentUser.id);
+      if (error) return showStatus("Ошибка загрузки чатов: " + error.message, true);
+
+      const convIds = (myMemberships || []).map(m => m.conversation_id);
+      if (!convIds.length) {
+        chatListEl.innerHTML = `<div class="muted">Чатов пока нет. Создай первый выше.</div>`;
+        return;
+      }
+
+      const [convsRes, allMembersRes] = await Promise.all([
+        sb.from("conversations").select("id, is_group, title, created_at").in("id", convIds).order("created_at", { ascending: false }),
+        sb.from("conversation_members").select("conversation_id, user_id").in("conversation_id", convIds)
+      ]);
+
+      const membersByConv = {};
+      const allUserIds = [];
+      (allMembersRes.data || []).forEach(m => {
+        membersByConv[m.conversation_id] = membersByConv[m.conversation_id] || [];
+        membersByConv[m.conversation_id].push(m.user_id);
+        allUserIds.push(m.user_id);
+      });
+      await fetchProfilesMap(allUserIds);
+
+      const convs = convsRes.data || [];
+      chatListEl.innerHTML = convs.map(c => {
+        const others = (membersByConv[c.id] || []).filter(id => id !== currentUser.id);
+        const names = others.map(id => "@" + (profilesCache[id]?.username || id.slice(0, 6))).join(", ") || "Заметки";
+        const label = c.title?.trim() || names;
+        const activeClass = c.id === activeChatId ? "chat-item active" : "chat-item";
+        return `
+          <div class="${activeClass}" onclick="openChat('${c.id}', '${escapeHtml(label)}')">
+            <div style="font-weight:600;font-size:14px">${escapeHtml(label)}</div>
+            <div class="muted">${c.is_group ? "Беседа" : "Личный чат"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function subscribeMessages(convId) {
+      if (messagesChannel) {
+        await sb.removeChannel(messagesChannel);
+        messagesChannel = null;
+      }
+      messagesChannel = sb
+        .channel("room-" + convId)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${convId}`
+        }, async (payload) => {
+          await fetchProfilesMap([payload.new.sender_id]);
+          appendMessage(payload.new);
+        })
+        .subscribe();
+    }
+
+    function appendMessage(m) {
+      if (msgListEl.querySelector(".muted")) msgListEl.innerHTML = "";
+      const isMine = currentUser && m.sender_id === currentUser.id;
+      const senderName = isMine ? "Вы" : "@" + (profilesCache[m.sender_id]?.username || m.sender_id.slice(0, 6));
+      const div = document.createElement("div");
+      div.className = isMine ? "msg mine" : "msg";
+      div.innerHTML = `
+        <div class="msg-meta">${escapeHtml(senderName)} · ${new Date(m.created_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</div>
+        <div class="msg-body">${escapeHtml(m.content)}</div>
+      `;
+      msgListEl.appendChild(div);
+      msgListEl.scrollTop = msgListEl.scrollHeight;
+    }
+
+    window.openChat = async (convId, title = "Чат") => {
+      activeChatId = convId;
+      chatHeaderEl.textContent = title;
+      msgInput.disabled = false;
+      sendMsgBtn.disabled = false;
+      await loadChats();
+
+      const { data: msgs, error } = await sb
+        .from("messages").select("id, conversation_id, sender_id, content, created_at")
+        .eq("conversation_id", convId).order("created_at", { ascending: true });
+
+      if (error) return showStatus("Ошибка сообщений: " + error.message, true);
+      await fetchProfilesMap((msgs || []).map(m => m.sender_id));
+
+      msgListEl.innerHTML = "";
+      if (!msgs?.length) {
+        msgListEl.innerHTML = `<div class="muted">Сообщений пока нет. Напиши первым!</div>`;
+      } else {
+        msgs.forEach(appendMessage);
+      }
+      await subscribeMessages(convId);
+    };
+
+    window.openDirectChat = async (targetUserId) => {
+      if (!currentUser) return;
+      clearStatus();
+      setTab("chats");
+
+      const { data: myConvs } = await sb.from("conversation_members").select("conversation_id").eq("user_id", currentUser.id);
+      const myConvIds = (myConvs || []).map(x => x.conversation_id);
+
+      if (myConvIds.length) {
+        const { data: convMeta } = await sb.from("conversations").select("id, is_group").in("id", myConvIds).eq("is_group", false);
+        const directIds = (convMeta || []).map(x => x.id);
+        if (directIds.length) {
+          const { data: shared } = await sb
+            .from("conversation_members").select("conversation_id")
+            .in("conversation_id", directIds).eq("user_id", targetUserId);
+          if (shared?.length) {
+            await fetchProfilesMap([targetUserId]);
+            return openChat(shared[0].conversation_id, "@" + (profilesCache[targetUserId]?.username || targetUserId.slice(0, 6)));
+          }
+        }
+      }
+
+      const { data: conv, error } = await sb
+        .from("conversations").insert({ is_group: false, created_by: currentUser.id }).select().single();
+      if (error) return showStatus("Не удалось создать чат: " + error.message, true);
+
+      await sb.from("conversation_members").insert([
+        { conversation_id: conv.id, user_id: currentUser.id },
+        { conversation_id: conv.id, user_id: targetUserId }
+      ]);
+
+      await fetchProfilesMap([targetUserId]);
+      await openChat(conv.id, "@" + (profilesCache[targetUserId]?.username || targetUserId.slice(0, 6)));
+    };
+
+    document.getElementById("createChatBtn").onclick = async () => {
+      if (!currentUser) return;
+      clearStatus();
+      const raw = document.getElementById("chatUsersInput").value
+        .split(",").map(s => s.trim().replace(/^@/, "").toLowerCase()).filter(Boolean);
+      const title = document.getElementById("chatTitleInput").value.trim() || null;
+
+      if (!raw.length) return showStatus("Укажи хотя бы один никнейм.", true);
+
+      const { data: found, error: pErr } = await sb.from("profiles").select("id, username").in("username", raw);
+      if (pErr) return showStatus("Ошибка поиска пользователей: " + pErr.message, true);
+
+      const targetIds = [...new Set((found || []).map(u => u.id).filter(id => id !== currentUser.id))];
+      if (!targetIds.length) return showStatus("Пользователь с таким никнеймом не найден.", true);
+
+      const isGroup = targetIds.length > 1 || Boolean(title);
+      const { data: conv, error } = await sb
+        .from("conversations").insert({ is_group: isGroup, title, created_by: currentUser.id }).select().single();
+      if (error) return showStatus("Ошибка создания чата: " + error.message, true);
+
+      const rows = [currentUser.id, ...targetIds].map(user_id => ({ conversation_id: conv.id, user_id }));
+      const { error: mErr } = await sb.from("conversation_members").insert(rows);
+      if (mErr) return showStatus("Ошибка добавления участников: " + mErr.message, true);
+
+      document.getElementById("chatUsersInput").value = "";
+      document.getElementById("chatTitleInput").value = "";
+      await openChat(conv.id, title || raw.map(u => "@" + u).join(", "));
+    };
+
+    async function sendMessage() {
+      if (!currentUser || !activeChatId) return;
+      const content = msgInput.value.trim();
+      if (!content) return;
+
+      sendMsgBtn.disabled = true;
+      const { error } = await sb.from("messages").insert({
+        conversation_id: activeChatId,
+        sender_id: currentUser.id,
+        content
+      });
+      sendMsgBtn.disabled = false;
+
+      if (error) return showStatus("Ошибка отправки: " + error.message, true);
+      msgInput.value = "";
+    }
+
+    sendMsgBtn.onclick = sendMessage;
+    msgInput.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    };
+
     document.getElementById("signupBtn").onclick = async () => {
       clearStatus();
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
       const username = document.getElementById("usernameInput").value.trim();
-
       const { data, error } = await sb.auth.signUp({ email, password });
       if (error) return showStatus("Ошибка регистрации: " + error.message, true);
-
       if (data.user) {
-        try {
-          await ensureProfile(data.user, username);
-        } catch (e) {
-          showStatus("Аккаунт создан, но профиль появится при входе: " + e.message, true);
-        }
+        try { await ensureProfile(data.user, username); } catch (_) {}
       }
       await refreshAuthUI();
       await loadFeed();
@@ -425,16 +686,19 @@
       clearStatus();
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
-
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return showStatus("Ошибка входа: " + error.message, true);
-
       await refreshAuthUI();
       await loadFeed();
       showStatus("Вход выполнен.");
     };
 
     logoutBtn.onclick = async () => {
+      if (messagesChannel) {
+        await sb.removeChannel(messagesChannel);
+        messagesChannel = null;
+      }
+      activeChatId = null;
       await sb.auth.signOut();
       resetImageComposer();
       await refreshAuthUI();
@@ -444,7 +708,6 @@
     publishBtn.onclick = async () => {
       clearStatus();
       if (!currentUser) return showStatus("Сначала войдите в аккаунт.", true);
-
       const content = document.getElementById("postInput").value.trim();
       const file = imageInput.files?.[0] || null;
       if (!content && !file) return showStatus("Добавь текст или фото.", true);
@@ -456,14 +719,8 @@
           showStatus("Загружаем фото...");
           imageUrl = await uploadPostImage(file);
         }
-
-        const { error } = await sb.from("posts").insert({
-          author_id: currentUser.id,
-          content,
-          image_url: imageUrl
-        });
+        const { error } = await sb.from("posts").insert({ author_id: currentUser.id, content, image_url: imageUrl });
         if (error) throw error;
-
         document.getElementById("postInput").value = "";
         resetImageComposer();
         clearStatus();
@@ -477,18 +734,9 @@
 
     window.toggleLike = async (postId) => {
       if (!currentUser) return showStatus("Войдите, чтобы ставить лайки.", true);
-      const { data: existing } = await sb
-        .from("likes")
-        .select("id")
-        .eq("post_id", postId)
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-
-      if (existing) {
-        await sb.from("likes").delete().eq("id", existing.id);
-      } else {
-        await sb.from("likes").insert({ post_id: postId, user_id: currentUser.id });
-      }
+      const { data: existing } = await sb.from("likes").select("id").eq("post_id", postId).eq("user_id", currentUser.id).maybeSingle();
+      if (existing) await sb.from("likes").delete().eq("id", existing.id);
+      else await sb.from("likes").insert({ post_id: postId, user_id: currentUser.id });
       await loadFeed();
     };
 
@@ -497,14 +745,8 @@
       const input = document.getElementById("c-" + postId);
       const content = input?.value.trim();
       if (!content) return;
-
-      const { error } = await sb.from("comments").insert({
-        post_id: postId,
-        author_id: currentUser.id,
-        content
-      });
+      const { error } = await sb.from("comments").insert({ post_id: postId, author_id: currentUser.id, content });
       if (error) return showStatus("Ошибка комментария: " + error.message, true);
-
       input.value = "";
       await loadFeed();
     };
