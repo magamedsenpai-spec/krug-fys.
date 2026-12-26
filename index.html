@@ -84,10 +84,7 @@
       color: #e9d5ff;
     }
 
-    .search-drawer {
-      display: none;
-      margin-bottom: 12px;
-    }
+    .search-drawer { display: none; margin-bottom: 12px; }
     .search-drawer.open { display: block; }
     .search-box {
       display: flex;
@@ -106,10 +103,7 @@
       font-size: 14px;
     }
     .search-box input:focus { outline: none; }
-    .search-results {
-      margin-top: 8px;
-      display: none;
-    }
+    .search-results { margin-top: 8px; display: none; }
     .search-results.open { display: block; }
 
     .card {
@@ -118,6 +112,12 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
+      position: relative;
+      scroll-margin-top: 76px;
+    }
+    .card.highlight {
+      border-color: var(--purple-bright);
+      box-shadow: 0 0 0 2px var(--purple-soft);
     }
     input, textarea {
       width: 100%;
@@ -198,12 +198,107 @@
       border-radius: 12px;
       border: 1px solid var(--line);
     }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .action-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .action-icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .action-icon-btn.liked {
+      color: #d8b4fe;
+      background: var(--purple-soft);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+    .action-icon-btn.open {
+      color: #e9d5ff;
+      background: var(--surface-2);
+      border-color: var(--line);
+    }
+    .mini-pill-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .mini-pill-btn:hover { color: var(--text); border-color: var(--purple); }
+
+    .menu-wrap { position: relative; }
+    .dots-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 0;
+    }
+    .dots-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .post-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 38px;
+      z-index: 15;
+      min-width: 178px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .post-menu.open { display: block; }
+    .post-menu button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .post-menu button:hover { background: var(--purple-soft); color: #e9d5ff; }
+    .post-menu button.menu-del { color: #fda4af; }
+    .post-menu button.menu-del:hover { background: rgba(244, 63, 94, 0.16); }
+
     .comments {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--line);
     }
     .comment { font-size: 13px; margin-bottom: 6px; }
+    .comment-form {
+      display: none;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .comment-form.open { display: flex; }
+
     .status {
       padding: 10px 12px;
       border-radius: 12px;
@@ -424,7 +519,6 @@
 
     <div class="status" id="statusBox"></div>
 
-    <!-- Вход / Регистрация -->
     <section class="card" id="authCard">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <h2 style="margin:0;font-size:18px">Вход или регистрация</h2>
@@ -439,17 +533,14 @@
       </div>
     </section>
 
-    <!-- Лента -->
     <div id="feedSection">
       <section id="feed"></section>
     </div>
 
-    <!-- Чаты (только список, открываются по нажатию) -->
     <div id="chatsSection" style="display:none">
       <div id="chatList"><div class="card muted">Загрузка...</div></div>
     </div>
 
-    <!-- Профиль -->
     <div id="profileSection" style="display:none">
       <section class="card">
         <div class="row" style="gap:14px;margin-bottom:14px">
@@ -465,10 +556,8 @@
     </div>
   </div>
 
-  <!-- Кнопка создания нового чата/беседы (только на вкладке Чаты) -->
   <button type="button" class="fab-chat" id="openCreateChatBtn" title="Новый чат">+</button>
 
-  <!-- Полноэкранный диалог -->
   <div class="chat-room" id="chatRoom">
     <div class="chat-room-head">
       <button type="button" class="secondary" id="backFromChatBtn">←</button>
@@ -485,7 +574,6 @@
     </div>
   </div>
 
-  <!-- Модалка публикации поста -->
   <div class="modal-backdrop" id="postModal">
     <div class="modal-sheet">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
@@ -504,7 +592,19 @@
     </div>
   </div>
 
-  <!-- Модалка создания чата / беседы -->
+  <div class="modal-backdrop" id="editPostModal">
+    <div class="modal-sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0;font-size:18px">Редактировать пост</h2>
+        <button type="button" class="secondary" id="closeEditPostModalBtn">Закрыть</button>
+      </div>
+      <textarea id="editPostInput" placeholder="Обнови текст поста..."></textarea>
+      <div class="row">
+        <button id="saveEditPostBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="createChatModal">
     <div class="modal-sheet">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
@@ -517,7 +617,6 @@
     </div>
   </div>
 
-  <!-- Нижний тулбар -->
   <nav class="bottom-nav" id="bottomNav">
     <button type="button" class="nav-btn active-feed" id="navFeedBtn">
       <span>✦</span>
@@ -551,7 +650,9 @@
     let profilesCache = {};
     let allPostsCache = [];
     let allChatsCache = [];
-    let activeTab = "feed";
+    let openCommentPostIds = new Set();
+    let openMenuPostId = null;
+    let editingPostId = null;
 
     const statusBox = document.getElementById("statusBox");
     const sessionInfo = document.getElementById("sessionInfo");
@@ -582,6 +683,9 @@
     const closeSearchBtn = document.getElementById("closeSearchBtn");
     const searchResults = document.getElementById("searchResults");
     const postModal = document.getElementById("postModal");
+    const editPostModal = document.getElementById("editPostModal");
+    const editPostInput = document.getElementById("editPostInput");
+    const saveEditPostBtn = document.getElementById("saveEditPostBtn");
     const createChatModal = document.getElementById("createChatModal");
     const imageInput = document.getElementById("imageInput");
     const previewBox = document.getElementById("previewBox");
@@ -609,8 +713,14 @@
       return (clean[0] || "К").toUpperCase();
     }
 
+    document.addEventListener("click", (e) => {
+      if (openMenuPostId && !e.target.closest(".menu-wrap")) {
+        openMenuPostId = null;
+        renderFeed();
+      }
+    });
+
     function setTab(tab) {
-      activeTab = tab;
       feedSection.style.display = tab === "feed" ? "block" : "none";
       chatsSection.style.display = tab === "chats" ? "block" : "none";
       profileSection.style.display = tab === "profile" ? "block" : "none";
@@ -645,6 +755,17 @@
     };
     document.getElementById("closePostModalBtn").onclick = () => postModal.classList.remove("open");
     postModal.onclick = (e) => { if (e.target === postModal) postModal.classList.remove("open"); };
+
+    document.getElementById("closeEditPostModalBtn").onclick = () => {
+      editingPostId = null;
+      editPostModal.classList.remove("open");
+    };
+    editPostModal.onclick = (e) => {
+      if (e.target === editPostModal) {
+        editingPostId = null;
+        editPostModal.classList.remove("open");
+      }
+    };
 
     openCreateChatBtn.onclick = () => {
       if (!currentUser) return showStatus("Сначала войдите в аккаунт.", true);
@@ -713,7 +834,7 @@
         html += matchedPosts.map(p => {
           const author = profilesCache[p.author_id]?.username || "user";
           return `
-            <div class="chat-item" onclick="setTab('feed'); closeSearchDrawer();">
+            <div class="chat-item" onclick="jumpToPost('${p.id}'); closeSearchDrawer();">
               <div class="chat-meta"><strong>@${escapeHtml(author)}</strong><div class="chat-preview">${escapeHtml(p.content || "Фото-пост")}</div></div>
             </div>
           `;
@@ -728,6 +849,17 @@
       searchDrawer.classList.remove("open");
       searchToggleBtn.classList.remove("active");
       searchResults.classList.remove("open");
+    };
+
+    window.jumpToPost = (postId) => {
+      setTab("feed");
+      setTimeout(() => {
+        const el = document.getElementById("post-" + postId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("highlight");
+        setTimeout(() => el.classList.remove("highlight"), 1800);
+      }, 60);
     };
 
     function resetImageComposer() {
@@ -828,6 +960,79 @@
       }
     }
 
+    window.togglePostMenu = (postId, e) => {
+      e.stopPropagation();
+      openMenuPostId = openMenuPostId === postId ? null : postId;
+      renderFeed();
+    };
+
+    window.toggleCommentBox = (postId) => {
+      if (!currentUser) return showStatus("Войдите, чтобы писать комментарии.", true);
+      if (openCommentPostIds.has(postId)) openCommentPostIds.delete(postId);
+      else openCommentPostIds.add(postId);
+      renderFeed();
+      const input = document.getElementById("c-" + postId);
+      if (input && openCommentPostIds.has(postId)) input.focus();
+    };
+
+    window.copyPostLink = async (postId) => {
+      openMenuPostId = null;
+      renderFeed();
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const url = `${base}#post-${postId}`;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        showStatus("Ссылка на пост скопирована.");
+      } catch (_) {
+        showStatus("Не удалось скопировать ссылку.", true);
+      }
+    };
+
+    window.openEditPostModal = (postId) => {
+      openMenuPostId = null;
+      renderFeed();
+      const post = allPostsCache.find(p => p.id === postId);
+      if (!post || !currentUser || post.author_id !== currentUser.id) return;
+      editingPostId = postId;
+      editPostInput.value = post.content || "";
+      editPostModal.classList.add("open");
+      editPostInput.focus();
+    };
+
+    saveEditPostBtn.onclick = async () => {
+      if (!editingPostId || !currentUser) return;
+      const content = editPostInput.value.trim();
+      const post = allPostsCache.find(p => p.id === editingPostId);
+      if (!content && !post?.image_url) return showStatus("Добавь текст или оставь фото.", true);
+
+      saveEditPostBtn.disabled = true;
+      try {
+        const { error } = await sb
+          .from("posts")
+          .update({ content })
+          .eq("id", editingPostId)
+          .eq("author_id", currentUser.id);
+        if (error) throw error;
+        editingPostId = null;
+        editPostModal.classList.remove("open");
+        showStatus("Пост обновлён.");
+        await loadFeed();
+      } catch (e) {
+        showStatus("Ошибка редактирования: " + e.message, true);
+      } finally {
+        saveEditPostBtn.disabled = false;
+      }
+    };
+
     function renderFeed() {
       if (!allPostsCache.length) {
         feedEl.innerHTML = `<div class="card muted">Постов пока нет. Нажми + внизу, чтобы создать первый.</div>`;
@@ -841,9 +1046,11 @@
         const isMine = currentUser && currentUser.id === p.author_id;
         const isFollowing = myFollowing.has(p.author_id);
         const postComments = p._comments || [];
+        const commentOpen = openCommentPostIds.has(p.id);
+        const menuOpen = openMenuPostId === p.id;
 
         return `
-          <article class="card">
+          <article class="card" id="post-${escapeHtml(p.id)}">
             <div class="post-head">
               <div class="post-author">
                 <div class="avatar sm">${escapeHtml(initials(authorName))}</div>
@@ -854,31 +1061,43 @@
               </div>
               <div class="row">
                 ${currentUser && !isMine ? `
-                  <button class="secondary" onclick="openDirectChat('${p.author_id}')">Написать</button>
-                  <button class="secondary" onclick="toggleFollow('${p.author_id}')">
-                    ${isFollowing ? "Отписаться" : "Подписаться"}
+                  <button type="button" class="mini-pill-btn" onclick="openDirectChat('${p.author_id}')">✉</button>
+                  <button type="button" class="mini-pill-btn" onclick="toggleFollow('${p.author_id}')">
+                    ${isFollowing ? "✓" : "+"}
                   </button>` : ""}
-                ${isMine ? `<button class="danger" onclick="deletePost('${p.id}')">Удалить</button>` : ""}
+                <div class="menu-wrap">
+                  <button type="button" class="dots-btn" title="Действия" onclick="togglePostMenu('${p.id}', event)">⋮</button>
+                  <div class="post-menu ${menuOpen ? "open" : ""}">
+                    <button type="button" onclick="copyPostLink('${p.id}')">Копировать ссылку</button>
+                    ${isMine ? `<button type="button" onclick="openEditPostModal('${p.id}')">Редактировать пост</button>` : ""}
+                    ${isMine ? `<button type="button" class="menu-del" onclick="deletePost('${p.id}')">Удалить</button>` : ""}
+                  </div>
+                </div>
               </div>
             </div>
             ${p.content ? `<p class="post-text">${escapeHtml(p.content)}</p>` : ""}
             ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="Фото поста" loading="lazy" />` : ""}
-            <div class="row">
-              <button class="secondary" onclick="toggleLike('${p.id}')">
-                ${likedByMe ? "♥" : "♡"} Лайк (${postLikes.length})
+            <div class="post-actions">
+              <button type="button" class="action-icon-btn ${likedByMe ? "liked" : ""}" title="Лайк" onclick="toggleLike('${p.id}')">
+                <span>${likedByMe ? "♥" : "♡"}</span>
+                <span>${postLikes.length}</span>
+              </button>
+              <button type="button" class="action-icon-btn ${commentOpen ? "open" : ""}" title="Комментарии" onclick="toggleCommentBox('${p.id}')">
+                <span>💬</span>
+                <span>${postComments.length}</span>
               </button>
             </div>
-            <div class="comments">
-              ${postComments.map(c => {
-                const cAuthor = profilesCache[c.author_id]?.username || c.author_id.slice(0, 6);
-                return `<div class="comment"><strong>@${escapeHtml(cAuthor)}:</strong> ${escapeHtml(c.content)}</div>`;
-              }).join("")}
-              ${currentUser ? `
-                <div class="row" style="margin-top:8px">
-                  <input type="text" id="c-${p.id}" placeholder="Написать комментарий..." style="margin:0;flex:1" />
-                  <button class="secondary" onclick="addComment('${p.id}')">Отправить</button>
-                </div>` : ""}
-            </div>
+            ${(postComments.length || commentOpen) ? `
+              <div class="comments">
+                ${postComments.map(c => {
+                  const cAuthor = profilesCache[c.author_id]?.username || c.author_id.slice(0, 6);
+                  return `<div class="comment"><strong>@${escapeHtml(cAuthor)}:</strong> ${escapeHtml(c.content)}</div>`;
+                }).join("")}
+                <div class="comment-form ${commentOpen ? "open" : ""}">
+                  <input type="text" id="c-${p.id}" placeholder="Комментарий..." style="margin:0;flex:1" />
+                  <button type="button" class="secondary" style="padding:8px 12px" onclick="addComment('${p.id}')">➤</button>
+                </div>
+              </div>` : ""}
           </article>
         `;
       }).join("");
@@ -926,6 +1145,12 @@
       }));
       renderFeed();
       updateProfileView();
+
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#post-")) {
+        const targetId = hash.replace("#post-", "");
+        jumpToPost(targetId);
+      }
     }
 
     function renderChatsList() {
@@ -1237,6 +1462,7 @@
       const { error } = await sb.from("comments").insert({ post_id: postId, author_id: currentUser.id, content });
       if (error) return showStatus("Ошибка комментария: " + error.message, true);
       input.value = "";
+      openCommentPostIds.add(postId);
       await loadFeed();
     };
 
@@ -1252,6 +1478,7 @@
     };
 
     window.deletePost = async (postId) => {
+      openMenuPostId = null;
       const { error } = await sb.from("posts").delete().eq("id", postId);
       if (error) return showStatus("Ошибка удаления: " + error.message, true);
       await loadFeed();
