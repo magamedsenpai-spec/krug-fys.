@@ -7,13 +7,19 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --line: #282d3a;
-      --text: #eef1f6;
-      --muted: #9aa3b2;
-      --accent: #3ecf8e;
-      --danger: #ef4444;
+      --bg: #131118;
+      --surface: #1b1822;
+      --surface-2: #24202e;
+      --line: #312b40;
+      --text: #f3f0fa;
+      --muted: #9e96b2;
+      --purple: #8b5cf6;
+      --purple-bright: #a855f7;
+      --purple-soft: rgba(139, 92, 246, 0.22);
+      --teal: #2dd4bf;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --danger: #f43f5e;
     }
     * { box-sizing: border-box; }
     body {
@@ -21,78 +27,173 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding-bottom: 84px;
     }
     .wrap {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
     }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 14px;
+      gap: 10px;
+      padding: 12px 14px;
+      margin: -14px -14px 12px;
+      background: rgba(19, 17, 24, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
-      margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 22px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .nav {
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      flex-shrink: 0;
+    }
+    .avatar.sm { width: 44px; height: 44px; font-size: 16px; }
+    h1 { margin: 0; font-size: 20px; line-height: 1.15; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 14px;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      border: 0;
+      background: transparent;
+      margin: 0;
+      padding: 9px 0;
+      font-size: 14px;
+    }
+    .search-box input:focus { outline: none; }
+
+    .chips {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
     }
-    .card {
-      background: var(--card);
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: #fff;
+    }
+    .badge-num {
+      background: var(--purple);
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     input, textarea {
       width: 100%;
-      background: #101318;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 10px 12px;
       font-size: 15px;
       margin-bottom: 10px;
     }
-    input[type="file"] { padding: 8px; font-size: 14px; }
-    textarea { min-height: 84px; resize: vertical; }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+    }
+    input[type="file"] { padding: 8px; font-size: 13.5px; }
+    textarea { min-height: 82px; resize: vertical; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
     button {
-      background: var(--accent);
-      color: #062116;
+      background: var(--purple);
+      color: #fff;
       border: 0;
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 9px 14px;
       font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
     }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    button.secondary { background: #232836; color: var(--text); }
-    button.active-tab { outline: 2px solid var(--accent); }
-    button.danger {
-      background: transparent;
-      color: var(--danger);
-      border: 1px solid rgba(239,68,68,.4);
+    button:hover { background: var(--purple-bright); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
     }
+    button.danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .pill-chats { background: rgba(139, 92, 246, 0.22); color: #d8b4fe; }
+    .pill-feed { background: rgba(45, 212, 191, 0.18); color: #99f6e4; }
+    .pill-group { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+    .pill-pin { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+
     .post-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
+    .post-author { display: flex; align-items: center; gap: 10px; }
     .post-text { white-space: pre-wrap; line-height: 1.45; margin: 0 0 10px; }
     .post-img {
       width: 100%;
       max-height: 460px;
       object-fit: cover;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--line);
       margin-bottom: 10px;
       display: block;
@@ -102,7 +203,7 @@
       width: 100%;
       max-height: 260px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 12px;
       border: 1px solid var(--line);
     }
     .comments {
@@ -113,33 +214,51 @@
     .comment { font-size: 13px; margin-bottom: 6px; }
     .status {
       padding: 10px 12px;
-      border-radius: 8px;
-      background: #1b2230;
-      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--purple-soft);
+      border: 1px solid rgba(139, 92, 246, 0.5);
       margin-bottom: 12px;
       font-size: 14px;
       display: none;
     }
-    .status.err { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+    .status.err {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fecdd3;
+    }
+
     .chat-layout {
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 260px 1fr;
       gap: 12px;
     }
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .chat-layout { grid-template-columns: 1fr; }
     }
     .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       padding: 10px;
-      border-radius: 8px;
+      border-radius: 14px;
       border: 1px solid var(--line);
       margin-bottom: 8px;
       cursor: pointer;
-      background: #12151c;
+      background: var(--surface-2);
     }
     .chat-item.active {
-      border-color: var(--accent);
-      background: #182221;
+      border-color: var(--purple-bright);
+      background: var(--purple-soft);
+    }
+    .chat-meta { flex: 1; min-width: 0; }
+    .chat-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .chat-preview {
+      color: var(--muted);
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
     }
     .msg-list {
       height: 360px;
@@ -147,48 +266,113 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 10px;
-      background: #101318;
+      padding: 12px;
+      background: var(--bg);
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 14px;
       margin-bottom: 10px;
     }
     .msg {
       max-width: 82%;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #202533;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
       align-self: flex-start;
     }
     .msg.mine {
-      background: #183a2d;
-      border: 1px solid rgba(62,207,142,.4);
+      background: linear-gradient(135deg, rgba(139,92,246,0.36), rgba(168,85,247,0.22));
+      border-color: rgba(168, 85, 247, 0.55);
       align-self: flex-end;
     }
     .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .msg-body { white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: none;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(23, 20, 31, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+    }
+    .nav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 6px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active-chats {
+      background: var(--purple-soft);
+      color: #e9d5ff;
+    }
+    .nav-btn.active-feed {
+      background: rgba(45, 212, 191, 0.16);
+      color: #99f6e4;
+    }
+    .nav-dot {
+      position: absolute;
+      top: 2px;
+      right: 10px;
+      background: var(--purple-bright);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>Круг</h1>
-        <div class="muted" id="sessionInfo">Подключаем базу FYs...</div>
+      <div class="brand">
+        <div class="avatar" id="headerAvatar">К</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <h1>Круг</h1>
+            <span class="pill pill-chats" id="headerBadge">FYs</span>
+          </div>
+          <div class="muted" id="sessionInfo">Подключаем базу FYs...</div>
+        </div>
       </div>
       <button class="secondary" id="logoutBtn" style="display:none">Выйти</button>
     </header>
 
-    <div class="nav" id="mainNav" style="display:none">
-      <button class="secondary active-tab" id="tabFeedBtn">Лента</button>
-      <button class="secondary" id="tabChatsBtn">Чаты</button>
+    <div class="search-box" id="searchWrap">
+      <span class="muted">⌕</span>
+      <input type="text" id="searchInput" placeholder="Поиск постов и чатов..." />
+    </div>
+
+    <div class="chips" id="chipsBar">
+      <button type="button" class="chip active" data-filter="all">Все</button>
+      <button type="button" class="chip" data-filter="feed"><span class="pill pill-feed">Лента</span></button>
+      <button type="button" class="chip" data-filter="chats"><span class="pill pill-chats">Чаты</span> <span class="badge-num" id="chipChatCount">0</span></button>
+      <button type="button" class="chip" data-filter="following">Подписки</button>
     </div>
 
     <div class="status" id="statusBox"></div>
 
     <!-- Вход / Регистрация -->
     <section class="card" id="authCard">
-      <h2 style="margin:0 0 10px;font-size:18px">Вход или регистрация</h2>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0;font-size:18px">Вход или регистрация</h2>
+        <span class="pill pill-chats">Чаты</span>
+      </div>
       <input type="email" id="emailInput" placeholder="Email (например, test@mail.ru)" />
       <input type="password" id="passwordInput" placeholder="Пароль (минимум 6 символов)" />
       <input type="text" id="usernameInput" placeholder="Никнейм (для регистрации, например: alex)" />
@@ -201,7 +385,10 @@
     <!-- Раздел ленты -->
     <div id="feedSection">
       <section class="card" id="composerCard" style="display:none">
-        <h2 style="margin:0 0 10px;font-size:18px">Новый пост</h2>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0;font-size:18px">Новый пост</h2>
+          <span class="pill pill-feed">Лента</span>
+        </div>
         <textarea id="postInput" placeholder="Что нового в Круге?"></textarea>
         <input type="file" id="imageInput" accept="image/*" />
         <div class="preview-box" id="previewBox">
@@ -218,15 +405,21 @@
     <!-- Раздел чатов -->
     <div id="chatsSection" style="display:none">
       <section class="card">
-        <h2 style="margin:0 0 10px;font-size:18px">Новый чат или беседа</h2>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0;font-size:18px">Новый чат или беседа</h2>
+          <span class="pill pill-chats">Чаты</span>
+        </div>
         <input type="text" id="chatUsersInput" placeholder="Никнеймы через запятую (например: alex, ivan_12a4)" />
-        <input type="text" id="chatTitleInput" placeholder="Название беседы (необязательно, для личного можно пустым)" />
+        <input type="text" id="chatTitleInput" placeholder="Название беседы (необязательно)" />
         <button id="createChatBtn">Создать чат</button>
       </section>
 
       <div class="chat-layout">
         <section class="card" style="margin:0">
-          <div class="muted" style="margin-bottom:8px">Диалоги</div>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <span class="muted">Диалоги</span>
+            <span class="pill pill-pin">Realtime</span>
+          </div>
           <div id="chatList"><div class="muted">Загрузка...</div></div>
         </section>
 
@@ -244,6 +437,18 @@
     </div>
   </div>
 
+  <nav class="bottom-nav" id="bottomNav">
+    <button type="button" class="nav-btn active-feed" id="navFeedBtn">
+      <span>✦</span>
+      <span>Лента</span>
+    </button>
+    <button type="button" class="nav-btn" id="navChatsBtn">
+      <span class="nav-dot" id="navChatBadge" style="display:none">0</span>
+      <span>💬</span>
+      <span>Чаты</span>
+    </button>
+  </nav>
+
   <script>
     const SUPABASE_URL = "https://yxyxlfsvnxumuvdgmnfq.supabase.co";
     const SUPABASE_KEY = "sb_publishable_NFfNPRi_kSbj-2qnt1yNew_jDOB0uo_";
@@ -257,18 +462,27 @@
     let activeChatId = null;
     let messagesChannel = null;
     let profilesCache = {};
+    let allPostsCache = [];
+    let allChatsCache = [];
+    let activeFilter = "all";
+    let searchQuery = "";
 
     const statusBox = document.getElementById("statusBox");
     const sessionInfo = document.getElementById("sessionInfo");
+    const headerAvatar = document.getElementById("headerAvatar");
+    const headerBadge = document.getElementById("headerBadge");
     const authCard = document.getElementById("authCard");
-    const mainNav = document.getElementById("mainNav");
-    const tabFeedBtn = document.getElementById("tabFeedBtn");
-    const tabChatsBtn = document.getElementById("tabChatsBtn");
+    const bottomNav = document.getElementById("bottomNav");
+    const navFeedBtn = document.getElementById("navFeedBtn");
+    const navChatsBtn = document.getElementById("navChatsBtn");
+    const navChatBadge = document.getElementById("navChatBadge");
+    const chipChatCount = document.getElementById("chipChatCount");
     const feedSection = document.getElementById("feedSection");
     const chatsSection = document.getElementById("chatsSection");
     const composerCard = document.getElementById("composerCard");
     const logoutBtn = document.getElementById("logoutBtn");
     const feedEl = document.getElementById("feed");
+    const searchInput = document.getElementById("searchInput");
     const imageInput = document.getElementById("imageInput");
     const previewBox = document.getElementById("previewBox");
     const previewImg = document.getElementById("previewImg");
@@ -295,19 +509,43 @@
         .replace(/"/g, "&quot;");
     }
 
+    function initials(label) {
+      const clean = String(label || "К").replace(/^@/, "").trim();
+      return (clean[0] || "К").toUpperCase();
+    }
+
     function setTab(tab) {
       const isFeed = tab === "feed";
       feedSection.style.display = isFeed ? "block" : "none";
       chatsSection.style.display = isFeed ? "none" : "block";
-      tabFeedBtn.classList.toggle("active-tab", isFeed);
-      tabChatsBtn.classList.toggle("active-tab", !isFeed);
-      if (!isFeed && currentUser) {
-        loadChats();
-      }
+      navFeedBtn.className = isFeed ? "nav-btn active-feed" : "nav-btn";
+      navChatsBtn.className = !isFeed ? "nav-btn active-chats" : "nav-btn";
+      headerBadge.textContent = isFeed ? "Лента" : "Чаты";
+      headerBadge.className = isFeed ? "pill pill-feed" : "pill pill-chats";
+      if (!isFeed && currentUser) loadChats();
     }
 
-    tabFeedBtn.onclick = () => setTab("feed");
-    tabChatsBtn.onclick = () => setTab("chats");
+    navFeedBtn.onclick = () => setTab("feed");
+    navChatsBtn.onclick = () => setTab("chats");
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+        if (activeFilter === "chats" && currentUser) {
+          setTab("chats");
+        } else {
+          setTab("feed");
+          renderFeed();
+        }
+      };
+    });
+
+    searchInput.oninput = () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      renderFeed();
+      renderChatsList();
+    };
 
     function resetImageComposer() {
       imageInput.value = "";
@@ -380,74 +618,62 @@
       if (currentUser) {
         authCard.style.display = "none";
         composerCard.style.display = "block";
-        mainNav.style.display = "flex";
+        bottomNav.style.display = "flex";
         logoutBtn.style.display = "inline-block";
 
         const profile = await ensureProfile(currentUser);
-        sessionInfo.textContent = `@${profile.username} (${currentUser.email})`;
+        headerAvatar.textContent = initials(profile.username);
+        sessionInfo.textContent = `@${profile.username}`;
 
         const { data: follows } = await sb.from("follows").select("following_id").eq("follower_id", currentUser.id);
         (follows || []).forEach(f => myFollowing.add(f.following_id));
+        await loadChats();
       } else {
         authCard.style.display = "block";
         composerCard.style.display = "none";
-        mainNav.style.display = "none";
+        bottomNav.style.display = "none";
         logoutBtn.style.display = "none";
+        headerAvatar.textContent = "К";
         setTab("feed");
-        sessionInfo.textContent = "Гостевой режим (войдите, чтобы писать посты и чатиться)";
+        sessionInfo.textContent = "Гостевой режим";
       }
     }
 
-    async function loadFeed() {
-      const { data: posts, error } = await sb
-        .from("posts").select("id, author_id, content, image_url, created_at")
-        .order("created_at", { ascending: false });
-
-      if (error) return showStatus("Ошибка загрузки ленты: " + error.message, true);
-      if (!posts?.length) {
-        feedEl.innerHTML = `<div class="card muted">Постов пока нет. Будь первым!</div>`;
-        return;
+    function renderFeed() {
+      let posts = [...allPostsCache];
+      if (activeFilter === "following" && currentUser) {
+        posts = posts.filter(p => myFollowing.has(p.author_id));
+      }
+      if (searchQuery) {
+        posts = posts.filter(p => {
+          const author = (profilesCache[p.author_id]?.username || "").toLowerCase();
+          return (p.content || "").toLowerCase().includes(searchQuery) || author.includes(searchQuery);
+        });
       }
 
-      const postIds = posts.map(p => p.id);
-      const [likesRes, commentsRes] = await Promise.all([
-        sb.from("likes").select("post_id, user_id").in("post_id", postIds),
-        sb.from("comments").select("id, post_id, author_id, content, created_at").in("post_id", postIds).order("created_at", { ascending: true })
-      ]);
-
-      const allIds = [
-        ...posts.map(p => p.author_id),
-        ...(commentsRes.data || []).map(c => c.author_id)
-      ];
-      await fetchProfilesMap(allIds);
-
-      const likesByPost = {};
-      (likesRes.data || []).forEach(l => {
-        likesByPost[l.post_id] = likesByPost[l.post_id] || [];
-        likesByPost[l.post_id].push(l.user_id);
-      });
-
-      const commentsByPost = {};
-      (commentsRes.data || []).forEach(c => {
-        commentsByPost[c.post_id] = commentsByPost[c.post_id] || [];
-        commentsByPost[c.post_id].push(c);
-      });
+      if (!posts.length) {
+        feedEl.innerHTML = `<div class="card muted">Постов по фильтру не найдено.</div>`;
+        return;
+      }
 
       feedEl.innerHTML = posts.map(p => {
         const author = profilesCache[p.author_id];
         const authorName = author ? `@${author.username}` : p.author_id.slice(0, 8);
-        const postLikes = likesByPost[p.id] || [];
+        const postLikes = p._likes || [];
         const likedByMe = currentUser && postLikes.includes(currentUser.id);
         const isMine = currentUser && currentUser.id === p.author_id;
         const isFollowing = myFollowing.has(p.author_id);
-        const postComments = commentsByPost[p.id] || [];
+        const postComments = p._comments || [];
 
         return `
           <article class="card">
             <div class="post-head">
-              <div>
-                <strong>${escapeHtml(authorName)}</strong>
-                <span class="muted"> · ${new Date(p.created_at).toLocaleString("ru-RU")}</span>
+              <div class="post-author">
+                <div class="avatar sm">${escapeHtml(initials(authorName))}</div>
+                <div>
+                  <strong>${escapeHtml(authorName)}</strong>
+                  <div class="muted">${new Date(p.created_at).toLocaleString("ru-RU")}</div>
+                </div>
               </div>
               <div class="row">
                 ${currentUser && !isMine ? `
@@ -481,6 +707,75 @@
       }).join("");
     }
 
+    async function loadFeed() {
+      const { data: posts, error } = await sb
+        .from("posts").select("id, author_id, content, image_url, created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) return showStatus("Ошибка загрузки ленты: " + error.message, true);
+      if (!posts?.length) {
+        allPostsCache = [];
+        renderFeed();
+        return;
+      }
+
+      const postIds = posts.map(p => p.id);
+      const [likesRes, commentsRes] = await Promise.all([
+        sb.from("likes").select("post_id, user_id").in("post_id", postIds),
+        sb.from("comments").select("id, post_id, author_id, content, created_at").in("post_id", postIds).order("created_at", { ascending: true })
+      ]);
+
+      await fetchProfilesMap([
+        ...posts.map(p => p.author_id),
+        ...(commentsRes.data || []).map(c => c.author_id)
+      ]);
+
+      const likesByPost = {};
+      (likesRes.data || []).forEach(l => {
+        likesByPost[l.post_id] = likesByPost[l.post_id] || [];
+        likesByPost[l.post_id].push(l.user_id);
+      });
+
+      const commentsByPost = {};
+      (commentsRes.data || []).forEach(c => {
+        commentsByPost[c.post_id] = commentsByPost[c.post_id] || [];
+        commentsByPost[c.post_id].push(c);
+      });
+
+      allPostsCache = posts.map(p => ({
+        ...p,
+        _likes: likesByPost[p.id] || [],
+        _comments: commentsByPost[p.id] || []
+      }));
+      renderFeed();
+    }
+
+    function renderChatsList() {
+      let list = [...allChatsCache];
+      if (searchQuery) {
+        list = list.filter(c => c.label.toLowerCase().includes(searchQuery) || (c.lastMsg || "").toLowerCase().includes(searchQuery));
+      }
+      if (!list.length) {
+        chatListEl.innerHTML = `<div class="muted">Чатов пока нет.</div>`;
+        return;
+      }
+      chatListEl.innerHTML = list.map(c => {
+        const activeClass = c.id === activeChatId ? "chat-item active" : "chat-item";
+        return `
+          <div class="${activeClass}" onclick="openChat('${c.id}', '${escapeHtml(c.label)}')">
+            <div class="avatar sm">${escapeHtml(initials(c.label))}</div>
+            <div class="chat-meta">
+              <div class="chat-title-row">
+                <strong style="font-size:14px">${escapeHtml(c.label)}</strong>
+                <span class="pill ${c.is_group ? "pill-group" : "pill-chats"}">${c.is_group ? "Беседа" : "ЛС"}</span>
+              </div>
+              <div class="chat-preview">${escapeHtml(c.lastMsg || "Нет сообщений")}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function loadChats() {
       if (!currentUser) return;
       const { data: myMemberships, error } = await sb
@@ -488,14 +783,20 @@
       if (error) return showStatus("Ошибка загрузки чатов: " + error.message, true);
 
       const convIds = (myMemberships || []).map(m => m.conversation_id);
+      chipChatCount.textContent = String(convIds.length);
+      navChatBadge.textContent = String(convIds.length);
+      navChatBadge.style.display = convIds.length ? "inline-block" : "none";
+
       if (!convIds.length) {
-        chatListEl.innerHTML = `<div class="muted">Чатов пока нет. Создай первый выше.</div>`;
+        allChatsCache = [];
+        renderChatsList();
         return;
       }
 
-      const [convsRes, allMembersRes] = await Promise.all([
+      const [convsRes, allMembersRes, lastMsgsRes] = await Promise.all([
         sb.from("conversations").select("id, is_group, title, created_at").in("id", convIds).order("created_at", { ascending: false }),
-        sb.from("conversation_members").select("conversation_id, user_id").in("conversation_id", convIds)
+        sb.from("conversation_members").select("conversation_id, user_id").in("conversation_id", convIds),
+        sb.from("messages").select("conversation_id, content, created_at").in("conversation_id", convIds).order("created_at", { ascending: false })
       ]);
 
       const membersByConv = {};
@@ -507,19 +808,21 @@
       });
       await fetchProfilesMap(allUserIds);
 
-      const convs = convsRes.data || [];
-      chatListEl.innerHTML = convs.map(c => {
+      const lastMsgByConv = {};
+      (lastMsgsRes.data || []).forEach(m => {
+        if (!lastMsgByConv[m.conversation_id]) lastMsgByConv[m.conversation_id] = m.content;
+      });
+
+      allChatsCache = (convsRes.data || []).map(c => {
         const others = (membersByConv[c.id] || []).filter(id => id !== currentUser.id);
         const names = others.map(id => "@" + (profilesCache[id]?.username || id.slice(0, 6))).join(", ") || "Заметки";
-        const label = c.title?.trim() || names;
-        const activeClass = c.id === activeChatId ? "chat-item active" : "chat-item";
-        return `
-          <div class="${activeClass}" onclick="openChat('${c.id}', '${escapeHtml(label)}')">
-            <div style="font-weight:600;font-size:14px">${escapeHtml(label)}</div>
-            <div class="muted">${c.is_group ? "Беседа" : "Личный чат"}</div>
-          </div>
-        `;
-      }).join("");
+        return {
+          ...c,
+          label: c.title?.trim() || names,
+          lastMsg: lastMsgByConv[c.id] || ""
+        };
+      });
+      renderChatsList();
     }
 
     async function subscribeMessages(convId) {
@@ -537,6 +840,7 @@
         }, async (payload) => {
           await fetchProfilesMap([payload.new.sender_id]);
           appendMessage(payload.new);
+          loadChats();
         })
         .subscribe();
     }
@@ -560,7 +864,7 @@
       chatHeaderEl.textContent = title;
       msgInput.disabled = false;
       sendMsgBtn.disabled = false;
-      await loadChats();
+      renderChatsList();
 
       const { data: msgs, error } = await sb
         .from("messages").select("id, conversation_id, sender_id, content, created_at")
