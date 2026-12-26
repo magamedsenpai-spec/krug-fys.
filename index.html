@@ -64,7 +64,6 @@
       object-fit: cover;
     }
     .avatar.sm { width: 46px; height: 46px; font-size: 16px; }
-    .avatar.lg { width: 72px; height: 72px; font-size: 24px; }
     h1 { margin: 0; font-size: 19px; line-height: 1.15; }
     .muted { color: var(--muted); font-size: 12.5px; }
 
@@ -112,7 +111,7 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
       position: relative;
@@ -179,6 +178,149 @@
       border-radius: 999px;
     }
 
+    /* Массивный профиль в стиле референса */
+    .profile-hero {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+    .profile-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 430px;
+      background: linear-gradient(135deg, #2a1d4a, #191524);
+      display: grid;
+      place-items: center;
+      font-size: 84px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.24);
+    }
+    .profile-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(14, 12, 19, 0.35) 0%,
+        rgba(14, 12, 19, 0.05) 45%,
+        rgba(19, 17, 24, 0.96) 100%
+      );
+      pointer-events: none;
+    }
+    .profile-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .glass-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(19, 17, 24, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .profile-overlay-bottom {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 3;
+    }
+    .profile-name-big {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .profile-actions-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 14px 10px;
+    }
+    .action-tile-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 8px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .action-tile-btn:hover {
+      border-color: var(--purple);
+      background: rgba(139, 92, 246, 0.14);
+    }
+    .profile-meta-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 16px 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .info-toggle {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: left;
+    }
+    .info-toggle:hover { background: transparent; color: #e9d5ff; }
+    .info-row {
+      padding: 10px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .info-val { font-size: 15px; font-weight: 600; word-break: break-word; }
+    .info-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 2px 10px;
+    }
+    .section-heading h3 { margin: 0; font-size: 17px; }
+
     .post-head {
       display: flex;
       justify-content: space-between;
@@ -187,14 +329,14 @@
       margin-bottom: 10px;
     }
     .post-author { display: flex; align-items: center; gap: 10px; }
-    .post-text { white-space: pre-wrap; line-height: 1.45; margin: 0 0 10px; }
+    .post-text { white-space: pre-wrap; line-height: 1.5; margin: 0 0 12px; font-size: 15.5px; }
     .post-img {
       width: 100%;
-      max-height: 460px;
+      max-height: 540px;
       object-fit: cover;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--line);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: block;
     }
     .preview-box { margin-bottom: 10px; display: none; }
@@ -258,14 +400,14 @@
       display: none;
       position: absolute;
       right: 0;
-      top: 38px;
-      z-index: 15;
-      min-width: 196px;
+      top: 44px;
+      z-index: 20;
+      min-width: 204px;
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 6px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
     .post-menu.open { display: block; }
     .post-menu button {
@@ -412,27 +554,6 @@
       background: var(--surface);
       border-top: 1px solid var(--line);
     }
-
-    .grid-posts {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .grid-tile {
-      aspect-ratio: 1 / 1;
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      display: grid;
-      place-items: center;
-      padding: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      cursor: pointer;
-      text-align: center;
-    }
-    .grid-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .fab-chat {
       position: fixed;
@@ -584,30 +705,74 @@
     </div>
 
     <div id="profileSection" style="display:none">
-      <section class="card">
-        <div class="post-head" style="margin-bottom:8px">
-          <div class="row" style="gap:14px">
-            <div class="avatar lg" id="profileAvatar">К</div>
-            <div style="flex:1;min-width:0">
-              <h2 style="margin:0 0 4px" id="profileUsername">@user</h2>
-              <div class="muted" id="profileEmail"></div>
-              <div class="muted" style="margin-top:4px" id="profileStats">Постов: 0 · Подписок: 0 · Подписчиков: 0</div>
-            </div>
-          </div>
+      <section class="profile-hero">
+        <div class="profile-cover" id="profileCover">К</div>
+        <div class="profile-overlay-top">
+          <span class="pill pill-chats" id="profileOnlinePill">● в сети</span>
           <div class="menu-wrap">
-            <button type="button" class="dots-btn" id="profileMenuBtn" title="Меню профиля">⋮</button>
+            <button type="button" class="glass-circle" id="profileMenuBtn" title="Меню профиля">⋮</button>
             <div class="post-menu" id="profileMenu">
               <button type="button" id="openEditProfileBtn">Редактировать профиль</button>
               <button type="button" class="menu-del" id="logoutBtn">Выйти</button>
             </div>
           </div>
         </div>
-        <div class="post-text" id="profileBioView" style="color:var(--muted);margin:0"></div>
+        <div class="profile-overlay-bottom">
+          <h2 class="profile-name-big" id="profileDisplayName">@user</h2>
+          <div class="muted" id="profileHandleLine">@user · FYs</div>
+        </div>
+
+        <div class="profile-actions-3">
+          <button type="button" class="action-tile-btn" id="quickPhotoBtn">
+            <span style="font-size:20px">📷</span>
+            <span>Выбрать фото</span>
+          </button>
+          <button type="button" class="action-tile-btn" id="quickEditBtn">
+            <span style="font-size:20px">✎</span>
+            <span>Изменить</span>
+          </button>
+          <button type="button" class="action-tile-btn" id="quickMenuBtn">
+            <span style="font-size:20px">⚙</span>
+            <span>Меню</span>
+          </button>
+        </div>
+
+        <div class="profile-meta-strip">
+          <span id="profileStats">Постов: 0 · Подписок: 0 · Подписчиков: 0</span>
+          <span id="profileBioShort"></span>
+        </div>
       </section>
-      <section class="card">
-        <h3 style="margin:0 0 10px;font-size:16px">Мои посты</h3>
-        <div class="grid-posts" id="myPostsGrid"></div>
+
+      <section class="info-card">
+        <button type="button" class="info-toggle" id="toggleInfoBtn">
+          <span id="infoChevron">⌄</span>
+          <span>Информация</span>
+        </button>
+        <div id="infoBody">
+          <div class="info-row">
+            <div class="info-val" id="infoId">—</div>
+            <div class="info-lbl">ID</div>
+          </div>
+          <div class="info-row">
+            <div class="info-val" id="infoEmail">—</div>
+            <div class="info-lbl">Аккаунт</div>
+          </div>
+          <div class="info-row">
+            <div class="info-val" id="infoBio">—</div>
+            <div class="info-lbl">О себе</div>
+          </div>
+          <div class="info-row">
+            <div class="info-val" id="infoUsername">@user</div>
+            <div class="info-lbl">Никнейм</div>
+          </div>
+        </div>
       </section>
+
+      <div class="section-heading">
+        <h3>Мои посты</h3>
+        <span class="muted" id="myPostsCount">0</span>
+      </div>
+      <section id="myPostsStream"></section>
     </div>
   </div>
 
@@ -716,6 +881,7 @@
     let openCommentPostIds = new Set();
     let openMenuPostId = null;
     let editingPostId = null;
+    let infoExpanded = true;
 
     const statusBox = document.getElementById("statusBox");
     const sessionInfo = document.getElementById("sessionInfo");
@@ -769,8 +935,6 @@
       statusBox.className = isError ? "status err" : "status";
       statusBox.style.display = "block";
     }
-    function clearStatus() { statusBox.style.display = "none"; }
-
     function escapeHtml(s) {
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
@@ -778,7 +942,6 @@
       const clean = String(label || "К").replace(/^@/, "").trim();
       return (clean[0] || "К").toUpperCase();
     }
-
     function setAvatarEl(el, profile, fallbackLabel) {
       if (profile?.avatar_url) {
         el.innerHTML = `<img src="${escapeHtml(profile.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />`;
@@ -791,27 +954,36 @@
       if (openMenuPostId && !e.target.closest(".menu-wrap")) {
         openMenuPostId = null;
         renderFeed();
+        renderMyPostsStream();
       }
-      if (!e.target.closest("#profileMenuBtn") && !e.target.closest("#profileMenu")) {
+      if (!e.target.closest("#profileMenuBtn") && !e.target.closest("#profileMenu") && !e.target.closest("#quickMenuBtn")) {
         profileMenu.classList.remove("open");
       }
     });
 
-    profileMenuBtn.onclick = (e) => {
-      e.stopPropagation();
-      profileMenu.classList.toggle("open");
-    };
-
-    document.getElementById("openEditProfileBtn").onclick = () => {
+    function openEditModal(focusFile = false) {
       profileMenu.classList.remove("open");
       if (!currentProfile) return;
       document.getElementById("editNameInput").value = currentProfile.full_name || "";
       document.getElementById("editBioInput").value = currentProfile.bio || "";
       document.getElementById("avatarInput").value = "";
       editProfileModal.classList.add("open");
-    };
+      if (focusFile) setTimeout(() => document.getElementById("avatarInput").click(), 80);
+    }
+
+    profileMenuBtn.onclick = (e) => { e.stopPropagation(); profileMenu.classList.toggle("open"); };
+    document.getElementById("quickMenuBtn").onclick = (e) => { e.stopPropagation(); profileMenu.classList.toggle("open"); };
+    document.getElementById("openEditProfileBtn").onclick = () => openEditModal(false);
+    document.getElementById("quickEditBtn").onclick = () => openEditModal(false);
+    document.getElementById("quickPhotoBtn").onclick = () => openEditModal(true);
     document.getElementById("closeEditProfileModalBtn").onclick = () => editProfileModal.classList.remove("open");
     editProfileModal.onclick = (e) => { if (e.target === editProfileModal) editProfileModal.classList.remove("open"); };
+
+    document.getElementById("toggleInfoBtn").onclick = () => {
+      infoExpanded = !infoExpanded;
+      document.getElementById("infoBody").style.display = infoExpanded ? "block" : "none";
+      document.getElementById("infoChevron").textContent = infoExpanded ? "⌄" : "›";
+    };
 
     function setTab(tab) {
       feedSection.style.display = tab === "feed" ? "block" : "none";
@@ -939,19 +1111,83 @@
       return profilesCache;
     }
 
+    function postCardHtml(p, idPrefix = "post-") {
+      const author = profilesCache[p.author_id];
+      const authorName = author ? `@${author.username}` : p.author_id.slice(0, 8);
+      const postLikes = p._likes || [];
+      const likedByMe = currentUser && postLikes.includes(currentUser.id);
+      const isMine = currentUser && currentUser.id === p.author_id;
+      const isFollowing = myFollowing.has(p.author_id);
+      const postComments = p._comments || [];
+      const commentOpen = openCommentPostIds.has(p.id);
+      const menuOpen = openMenuPostId === p.id;
+      return `
+        <article class="card" id="${idPrefix}${escapeHtml(p.id)}">
+          <div class="post-head">
+            <div class="post-author">
+              <div class="avatar sm">${author?.avatar_url ? `<img src="${escapeHtml(author.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover" />` : escapeHtml(initials(authorName))}</div>
+              <div>
+                <strong>${escapeHtml(authorName)}</strong>
+                <div class="muted">${new Date(p.created_at).toLocaleString("ru-RU")}${p.edited_at ? " · (ред.)" : ""}</div>
+              </div>
+            </div>
+            <div class="row">
+              ${currentUser && !isMine ? `<button type="button" class="mini-pill-btn" onclick="openDirectChat('${p.author_id}')">✉</button><button type="button" class="mini-pill-btn" onclick="toggleFollow('${p.author_id}')">${isFollowing ? "✓" : "+"}</button>` : ""}
+              <div class="menu-wrap">
+                <button type="button" class="dots-btn" onclick="togglePostMenu('${p.id}', event)">⋮</button>
+                <div class="post-menu ${menuOpen ? "open" : ""}">
+                  <button type="button" onclick="copyPostLink('${p.id}')">Копировать ссылку</button>
+                  ${isMine ? `<button type="button" onclick="openEditPostModal('${p.id}')">Редактировать пост</button><button type="button" class="menu-del" onclick="deletePost('${p.id}')">Удалить</button>` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+          ${p.content ? `<p class="post-text">${escapeHtml(p.content)}</p>` : ""}
+          ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="" loading="lazy" />` : ""}
+          <div class="post-actions">
+            <button type="button" class="action-icon-btn ${likedByMe ? "liked" : ""}" onclick="toggleLike('${p.id}')"><span>${likedByMe ? "♥" : "♡"}</span><span>${postLikes.length}</span></button>
+            <button type="button" class="action-icon-btn ${commentOpen ? "open" : ""}" onclick="toggleCommentBox('${p.id}')"><span>💬</span><span>${postComments.length}</span></button>
+          </div>
+          ${(postComments.length || commentOpen) ? `
+            <div class="comments">
+              ${postComments.map(c => `<div class="comment"><span><strong>@${escapeHtml(profilesCache[c.author_id]?.username || c.author_id.slice(0, 6))}:</strong> ${escapeHtml(c.content)}</span>${currentUser && c.author_id === currentUser.id ? `<button type="button" class="comment-del" onclick="deleteComment('${c.id}', '${p.id}')">✕</button>` : ""}</div>`).join("")}
+              <div class="comment-form ${commentOpen ? "open" : ""}">
+                <input type="text" id="c-${p.id}" placeholder="Комментарий..." style="margin:0;flex:1" />
+                <button type="button" class="secondary" style="padding:8px 12px" onclick="addComment('${p.id}')">➤</button>
+              </div>
+            </div>` : ""}
+        </article>`;
+    }
+
+    function renderMyPostsStream() {
+      if (!currentUser) return;
+      const myPosts = allPostsCache.filter(p => p.author_id === currentUser.id);
+      document.getElementById("myPostsCount").textContent = String(myPosts.length);
+      document.getElementById("myPostsStream").innerHTML = myPosts.length
+        ? myPosts.map(p => postCardHtml(p, "my-post-")).join("")
+        : `<div class="card muted">Постов пока нет. Нажми + внизу, чтобы опубликовать.</div>`;
+    }
+
     function updateProfileView() {
       if (!currentUser || !currentProfile) return;
-      setAvatarEl(document.getElementById("profileAvatar"), currentProfile, currentProfile.username);
-      document.getElementById("profileUsername").textContent = `@${currentProfile.username}`;
-      document.getElementById("profileEmail").textContent = currentUser.email;
+      const cover = document.getElementById("profileCover");
+      if (currentProfile.avatar_url) {
+        cover.innerHTML = `<img src="${escapeHtml(currentProfile.avatar_url)}" alt="" />`;
+      } else {
+        cover.textContent = initials(currentProfile.full_name || currentProfile.username);
+      }
+      const displayName = currentProfile.full_name?.trim() || `@${currentProfile.username}`;
+      document.getElementById("profileDisplayName").textContent = displayName;
+      document.getElementById("profileHandleLine").textContent = `@${currentProfile.username}`;
       const myPosts = allPostsCache.filter(p => p.author_id === currentUser.id);
       document.getElementById("profileStats").textContent = `Постов: ${myPosts.length} · Подписок: ${myFollowing.size} · Подписчиков: ${followersCount}`;
-      const bioEl = document.getElementById("profileBioView");
-      bioEl.textContent = currentProfile.bio || "";
-      bioEl.style.display = currentProfile.bio ? "block" : "none";
-      document.getElementById("myPostsGrid").innerHTML = myPosts.length
-        ? myPosts.map(p => `<div class="grid-tile" onclick="jumpToPost('${p.id}')">${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" />` : escapeHtml((p.content || "").slice(0, 48))}</div>`).join("")
-        : `<div class="muted" style="grid-column:1/-1">Постов пока нет.</div>`;
+      document.getElementById("profileBioShort").textContent = currentProfile.bio ? currentProfile.bio.slice(0, 32) : "";
+
+      document.getElementById("infoId").textContent = currentUser.id;
+      document.getElementById("infoEmail").textContent = currentUser.email || "—";
+      document.getElementById("infoBio").textContent = currentProfile.bio || "Не указано";
+      document.getElementById("infoUsername").textContent = `@${currentProfile.username}`;
+      renderMyPostsStream();
     }
 
     document.getElementById("saveProfileBtn").onclick = async () => {
@@ -1006,21 +1242,21 @@
       }
     }
 
-    window.togglePostMenu = (postId, e) => { e.stopPropagation(); openMenuPostId = openMenuPostId === postId ? null : postId; renderFeed(); };
+    window.togglePostMenu = (postId, e) => { e.stopPropagation(); openMenuPostId = openMenuPostId === postId ? null : postId; renderFeed(); renderMyPostsStream(); };
     window.toggleCommentBox = (postId) => {
       if (!currentUser) return showStatus("Войдите, чтобы писать комментарии.", true);
       if (openCommentPostIds.has(postId)) openCommentPostIds.delete(postId); else openCommentPostIds.add(postId);
-      renderFeed();
+      renderFeed(); renderMyPostsStream();
       document.getElementById("c-" + postId)?.focus();
     };
     window.copyPostLink = async (postId) => {
-      openMenuPostId = null; renderFeed();
+      openMenuPostId = null; renderFeed(); renderMyPostsStream();
       const url = `${window.location.origin}${window.location.pathname}#post-${postId}`;
       try { await navigator.clipboard.writeText(url); showStatus("Ссылка скопирована."); }
       catch (_) { showStatus("Не удалось скопировать.", true); }
     };
     window.openEditPostModal = (postId) => {
-      openMenuPostId = null; renderFeed();
+      openMenuPostId = null; renderFeed(); renderMyPostsStream();
       const post = allPostsCache.find(p => p.id === postId);
       if (!post || !currentUser || post.author_id !== currentUser.id) return;
       editingPostId = postId;
@@ -1040,59 +1276,13 @@
 
     function renderFeed() {
       if (!allPostsCache.length) return (feedEl.innerHTML = `<div class="card muted">Постов пока нет.</div>`);
-      feedEl.innerHTML = allPostsCache.map(p => {
-        const author = profilesCache[p.author_id];
-        const authorName = author ? `@${author.username}` : p.author_id.slice(0, 8);
-        const postLikes = p._likes || [];
-        const likedByMe = currentUser && postLikes.includes(currentUser.id);
-        const isMine = currentUser && currentUser.id === p.author_id;
-        const isFollowing = myFollowing.has(p.author_id);
-        const postComments = p._comments || [];
-        const commentOpen = openCommentPostIds.has(p.id);
-        const menuOpen = openMenuPostId === p.id;
-        return `
-          <article class="card" id="post-${escapeHtml(p.id)}">
-            <div class="post-head">
-              <div class="post-author">
-                <div class="avatar sm">${author?.avatar_url ? `<img src="${escapeHtml(author.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover" />` : escapeHtml(initials(authorName))}</div>
-                <div>
-                  <strong>${escapeHtml(authorName)}</strong>
-                  <div class="muted">${new Date(p.created_at).toLocaleString("ru-RU")}${p.edited_at ? " · (ред.)" : ""}</div>
-                </div>
-              </div>
-              <div class="row">
-                ${currentUser && !isMine ? `<button type="button" class="mini-pill-btn" onclick="openDirectChat('${p.author_id}')">✉</button><button type="button" class="mini-pill-btn" onclick="toggleFollow('${p.author_id}')">${isFollowing ? "✓" : "+"}</button>` : ""}
-                <div class="menu-wrap">
-                  <button type="button" class="dots-btn" onclick="togglePostMenu('${p.id}', event)">⋮</button>
-                  <div class="post-menu ${menuOpen ? "open" : ""}">
-                    <button type="button" onclick="copyPostLink('${p.id}')">Копировать ссылку</button>
-                    ${isMine ? `<button type="button" onclick="openEditPostModal('${p.id}')">Редактировать пост</button><button type="button" class="menu-del" onclick="deletePost('${p.id}')">Удалить</button>` : ""}
-                  </div>
-                </div>
-              </div>
-            </div>
-            ${p.content ? `<p class="post-text">${escapeHtml(p.content)}</p>` : ""}
-            ${p.image_url ? `<img class="post-img" src="${escapeHtml(p.image_url)}" alt="" loading="lazy" />` : ""}
-            <div class="post-actions">
-              <button type="button" class="action-icon-btn ${likedByMe ? "liked" : ""}" onclick="toggleLike('${p.id}')"><span>${likedByMe ? "♥" : "♡"}</span><span>${postLikes.length}</span></button>
-              <button type="button" class="action-icon-btn ${commentOpen ? "open" : ""}" onclick="toggleCommentBox('${p.id}')"><span>💬</span><span>${postComments.length}</span></button>
-            </div>
-            ${(postComments.length || commentOpen) ? `
-              <div class="comments">
-                ${postComments.map(c => `<div class="comment"><span><strong>@${escapeHtml(profilesCache[c.author_id]?.username || c.author_id.slice(0, 6))}:</strong> ${escapeHtml(c.content)}</span>${currentUser && c.author_id === currentUser.id ? `<button type="button" class="comment-del" onclick="deleteComment('${c.id}', '${p.id}')">✕</button>` : ""}</div>`).join("")}
-                <div class="comment-form ${commentOpen ? "open" : ""}">
-                  <input type="text" id="c-${p.id}" placeholder="Комментарий..." style="margin:0;flex:1" />
-                  <button type="button" class="secondary" style="padding:8px 12px" onclick="addComment('${p.id}')">➤</button>
-                </div>
-              </div>` : ""}
-          </article>`;
-      }).join("");
+      feedEl.innerHTML = allPostsCache.map(p => postCardHtml(p, "post-")).join("");
     }
 
     async function loadFeed() {
       const { data: posts, error } = await sb.from("posts").select("id, author_id, content, image_url, created_at, edited_at").order("created_at", { ascending: false });
       if (error) return showStatus("Ошибка ленты: " + error.message, true);
-      if (!posts?.length) { allPostsCache = []; renderFeed(); return; }
+      if (!posts?.length) { allPostsCache = []; renderFeed(); renderMyPostsStream(); return; }
       const postIds = posts.map(p => p.id);
       const [likesRes, commentsRes] = await Promise.all([
         sb.from("likes").select("post_id, user_id, created_at").in("post_id", postIds),
