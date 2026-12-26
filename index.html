@@ -143,7 +143,7 @@
     .comment { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 6px; }
     .comment-form { display: flex; gap: 7px; margin-top: 7px; align-items: center; }
 
-    .status { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 13px; border-radius: 999px; background: var(--purple-soft); border: 1px solid var(--line-strong); margin: 8px 0; font-size: 13px; }
+    .status { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 13px; border-radius: 16px; background: var(--purple-soft); border: 1px solid var(--line-strong); margin: 8px 0; font-size: 13px; }
     .status.open { display: flex; }
     .status.err { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.55); color: #fecdd3; }
 
@@ -463,13 +463,26 @@
     const statusBox = $("statusBox"), feedEl = $("feed"), chatListEl = $("chatList"), activityListEl = $("activityList");
     const msgListEl = $("msgList"), msgInput = $("msgInput"), sendMsgBtn = $("sendMsgBtn");
 
+    function bindRetryBtn() {
+      const btn = $("retryStatusBtn");
+      if (btn) btn.onclick = () => { const fn = lastRetryFn; statusBox.className = "status"; if (fn) fn(); };
+    }
+    bindRetryBtn();
+
     function showStatus(msg, isError = false, retryFn = null) {
-      $("statusText").textContent = msg;
+      if (!statusBox) return;
+      let textEl = $("statusText");
+      if (!textEl) {
+        statusBox.innerHTML = '<span id="statusText"></span><button type="button" class="secondary" id="retryStatusBtn" style="display:none;padding:3px 10px;font-size:12px">Повторить</button>';
+        textEl = $("statusText");
+        bindRetryBtn();
+      }
+      textEl.textContent = String(msg || "");
       statusBox.className = isError ? "status open err" : "status open";
       lastRetryFn = retryFn;
-      $("retryStatusBtn").style.display = retryFn ? "inline-block" : "none";
+      const retryBtn = $("retryStatusBtn");
+      if (retryBtn) retryBtn.style.display = retryFn ? "inline-block" : "none";
     }
-    $("retryStatusBtn").onclick = () => { const fn = lastRetryFn; statusBox.className = "status"; if (fn) fn(); };
 
     const escapeHtml = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const initials = (label) => (String(label || "К").replace(/^@/, "").trim()[0] || "К").toUpperCase();
@@ -489,6 +502,15 @@
       } catch (_) {}
     }
 
+    async function safeQuery(promise, fallback = { data: [], count: 0, error: null }) {
+      try {
+        const res = await promise;
+        return res?.error ? { ...fallback, error: res.error } : res;
+      } catch (e) {
+        return { ...fallback, error: e };
+      }
+    }
+
     function setAvatarEl(el, p, fallback) { el.innerHTML = p?.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />` : initials(p?.username || fallback); }
     function syncUserAvatars() { setAvatarEl($("headerAvatar"), currentProfile, "К"); setAvatarEl($("navProfileAvatar"), currentProfile, "К"); }
 
@@ -501,7 +523,6 @@
     $("lightboxImg").onclick = () => $("lightboxImg").classList.toggle("zoomed");
     $("profileCover").onclick = () => { if (currentProfile?.avatar_url) openLightbox(currentProfile.avatar_url); };
 
-    // WebP сжатие с fallback на JPEG
     async function compressImage(file, maxSide = 1440, quality = 0.82) {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
       let { width, height } = img;
@@ -529,9 +550,8 @@
       };
     });
     $("myTabPostsBtn").onclick = () => { myTab = "posts"; $("myTabPostsBtn").classList.add("active"); $("myTabSavedBtn").classList.remove("active"); renderMyPostsStream(); };
-    $("myTabSavedBtn").onclick = () => { myTab = "saved"; $("myTabSavedBtn").classList.add("active"); $("myTabPostsBtn").classList.remove("active"); renderMyPostsStream(); };
+    $("myTabSavedBtn").onclick = () => { myTab = "saved"; $("myTabPostsBtn").classList.remove("active"); $("myTabSavedBtn").classList.add("active"); renderMyPostsStream(); };
 
-    // Авто-догрузка ленты при скролле вниз
     new IntersectionObserver((entries) => {
       if (entries[0]?.isIntersecting && activeTab === "feed" && allPostsCache.length > feedLimit) { feedLimit += PAGE_SIZE; renderFeed(); }
     }, { rootMargin: "220px" }).observe($("feedSentinel"));
@@ -646,7 +666,10 @@
     }
     async function fetchProfilesMap(ids) {
       const miss = [...new Set(ids.filter(id => id && !profilesCache[id]))];
-      if (miss.length) { const { data } = await sb.from("profiles").select("id,username,full_name,avatar_url,bio").in("id", miss); (data||[]).forEach(p => profilesCache[p.id] = p); }
+      if (miss.length) {
+        const res = await safeQuery(sb.from("profiles").select("id,username,full_name,avatar_url,bio").in("id", miss));
+        (res.data || []).forEach(p => profilesCache[p.id] = p);
+      }
     }
 
     function parsePostImages(imageUrl) {
@@ -723,11 +746,11 @@
     window.togglePinPost = (id) => { pinnedPostId = pinnedPostId === id ? null : id; localStorage.setItem("krug_pinned_post", pinnedPostId || ""); openMenuPostId = null; renderFeed(); renderMyPostsStream(); };
     window.blockUser = async (uid) => {
       blockedUsers.add(uid); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers])); openMenuPostId = null; renderFeed(); renderChatsList(); showStatus("Пользователь скрыт.");
-      if (currentUser) await sb.from("blocks").insert({ blocker_id: currentUser.id, blocked_id: uid }).catch(() => {});
+      await safeQuery(sb.from("blocks").insert({ blocker_id: currentUser.id, blocked_id: uid }));
     };
     window.reportItem = async (type, id) => {
       openMenuPostId = null; showStatus(`Жалоба на ${type} отправлена.`);
-      if (currentUser) await sb.from("reports").insert({ reporter_id: currentUser.id, target_type: type, target_id: id }).catch(() => {});
+      if (currentUser) await safeQuery(sb.from("reports").insert({ reporter_id: currentUser.id, target_type: type, target_id: id }));
     };
     function openBlockedModal() {
       $("profileMenu").classList.remove("open"); $("followListTitle").textContent = "Чёрный список";
@@ -737,7 +760,7 @@
     }
     window.unblockUser = async (id) => {
       blockedUsers.delete(id); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers])); openBlockedModal(); renderFeed();
-      if (currentUser) await sb.from("blocks").delete().eq("blocker_id", currentUser.id).eq("blocked_id", id).catch(() => {});
+      if (currentUser) await safeQuery(sb.from("blocks").delete().eq("blocker_id", currentUser.id).eq("blocked_id", id));
     };
 
     function renderMyPostsStream() {
@@ -806,14 +829,15 @@
       let n = 0;
       if (myIds.length) {
         const [l, c] = await Promise.all([
-          sb.from("likes").select("id", { count: "exact", head: true }).in("post_id", myIds).neq("user_id", currentUser.id).gt("created_at", lastSeenActivityAt),
-          sb.from("comments").select("id", { count: "exact", head: true }).in("post_id", myIds).neq("author_id", currentUser.id).gt("created_at", lastSeenActivityAt)
+          safeQuery(sb.from("likes").select("post_id").in("post_id", myIds).neq("user_id", currentUser.id)),
+          safeQuery(sb.from("comments").select("id").in("post_id", myIds).neq("author_id", currentUser.id))
         ]);
-        n += (l.count || 0) + (c.count || 0);
+        n += (l.data?.length || 0) + (c.data?.length || 0);
       }
-      const f = await sb.from("follows").select("follower_id", { count: "exact", head: true }).eq("following_id", currentUser.id).gt("created_at", lastSeenActivityAt);
-      n += f.count || 0;
-      $("navActivityBadge").textContent = String(n); $("navActivityBadge").style.display = (n > 0 && activeTab !== "activity") ? "inline-block" : "none";
+      const f = await safeQuery(sb.from("follows").select("follower_id").eq("following_id", currentUser.id));
+      n += f.data?.length || 0;
+      $("navActivityBadge").textContent = String(n);
+      $("navActivityBadge").style.display = (n > 0 && activeTab !== "activity") ? "inline-block" : "none";
     }
 
     async function refreshAuthUI() {
@@ -823,9 +847,9 @@
         $("authCard").style.display = "none"; $("bottomNav").style.display = "flex";
         currentProfile = await ensureProfile(currentUser); syncUserAvatars(); $("sessionInfo").textContent = `@${currentProfile.username}`;
         const [fg, fr, bl] = await Promise.all([
-          sb.from("follows").select("following_id").eq("follower_id", currentUser.id),
-          sb.from("follows").select("follower_id").eq("following_id", currentUser.id),
-          sb.from("blocks").select("blocked_id").eq("blocker_id", currentUser.id).catch(() => ({ data: [] }))
+          safeQuery(sb.from("follows").select("following_id").eq("follower_id", currentUser.id)),
+          safeQuery(sb.from("follows").select("follower_id").eq("following_id", currentUser.id)),
+          safeQuery(sb.from("blocks").select("blocked_id").eq("blocker_id", currentUser.id))
         ]);
         (fg.data || []).forEach(x => myFollowing.add(x.following_id));
         followersIds = (fr.data || []).map(x => x.follower_id);
@@ -867,13 +891,16 @@
       if (error) return showStatus(error.message, true, loadFeed);
       if (!posts?.length) { allPostsCache = []; renderFeed(); renderMyPostsStream(); return; }
       const ids = posts.map(p => p.id);
-      const [lk, cm] = await Promise.all([sb.from("likes").select("post_id,user_id").in("post_id", ids), sb.from("comments").select("id,post_id,author_id,content,created_at").in("post_id", ids).order("created_at", { ascending: true })]);
+      const [lk, cm] = await Promise.all([
+        safeQuery(sb.from("likes").select("post_id,user_id").in("post_id", ids)),
+        safeQuery(sb.from("comments").select("id,post_id,author_id,content,created_at").in("post_id", ids).order("created_at", { ascending: true }))
+      ]);
       await fetchProfilesMap([...posts.map(p => p.author_id), ...(cm.data||[]).map(c => c.author_id)]);
       const lMap = {}, cMap = {};
       (lk.data||[]).forEach(x => (lMap[x.post_id] = lMap[x.post_id] || []).push(x.user_id));
       (cm.data||[]).forEach(x => (cMap[x.post_id] = cMap[x.post_id] || []).push(x));
       allPostsCache = posts.map(p => ({ ...p, _likes: lMap[p.id] || [], _comments: cMap[p.id] || [] }));
-      renderFeed(); updateProfileView();
+      renderFeed(); updateProfileView(); refreshActivityBadge();
     }
 
     async function loadActivity() {
@@ -881,14 +908,17 @@
       const myIds = allPostsCache.filter(p => p.author_id === currentUser.id).map(p => p.id);
       const items = [];
       if (myIds.length) {
-        const [l, c] = await Promise.all([sb.from("likes").select("post_id,user_id,created_at").in("post_id", myIds).neq("user_id", currentUser.id), sb.from("comments").select("post_id,author_id,content,created_at").in("post_id", myIds).neq("author_id", currentUser.id)]);
+        const [l, c] = await Promise.all([
+          safeQuery(sb.from("likes").select("post_id,user_id").in("post_id", myIds).neq("user_id", currentUser.id)),
+          safeQuery(sb.from("comments").select("post_id,author_id,content,created_at").in("post_id", myIds).neq("author_id", currentUser.id))
+        ]);
         await fetchProfilesMap([...(l.data||[]).map(x=>x.user_id), ...(c.data||[]).map(x=>x.author_id)]);
-        (l.data||[]).forEach(x => items.push({ t: x.created_at||"", text: `@${profilesCache[x.user_id]?.username||"кто-то"} лайкнул пост`, pill: "♥", postId: x.post_id }));
-        (c.data||[]).forEach(x => items.push({ t: x.created_at||"", text: `@${profilesCache[x.author_id]?.username||"кто-то"}: ${x.content}`, pill: "💬", postId: x.post_id }));
+        (l.data||[]).forEach(x => items.push({ t: "1", text: `@${profilesCache[x.user_id]?.username||"кто-то"} лайкнул пост`, pill: "♥", postId: x.post_id }));
+        (c.data||[]).forEach(x => items.push({ t: x.created_at||"2", text: `@${profilesCache[x.author_id]?.username||"кто-то"}: ${x.content}`, pill: "💬", postId: x.post_id }));
       }
-      const { data: fol } = await sb.from("follows").select("follower_id,created_at").eq("following_id", currentUser.id);
-      await fetchProfilesMap((fol||[]).map(x=>x.follower_id));
-      (fol||[]).forEach(x => items.push({ t: x.created_at||"", text: `@${profilesCache[x.follower_id]?.username||"кто-то"} подписался`, pill: "+" }));
+      const fol = await safeQuery(sb.from("follows").select("follower_id").eq("following_id", currentUser.id));
+      await fetchProfilesMap((fol.data||[]).map(x=>x.follower_id));
+      (fol.data||[]).forEach(x => items.push({ t: "0", text: `@${profilesCache[x.follower_id]?.username||"кто-то"} подписался`, pill: "+" }));
       items.sort((a,b) => String(b.t).localeCompare(String(a.t)));
       activityListEl.innerHTML = items.length ? items.map(it => `<div class="chat-item" onclick="${it.postId ? `jumpToPost('${it.postId}')` : "setTab('profile')"}"><span class="pill pill-chats">${it.pill}</span><div class="chat-meta"><strong>${escapeHtml(it.text)}</strong></div></div>`).join("") : `<div class="stream-block muted">Пока тихо.</div>`;
     }
@@ -903,14 +933,14 @@
 
     async function loadChats() {
       if (!currentUser) return;
-      const { data: mm } = await sb.from("conversation_members").select("conversation_id,is_pinned,last_read_at").eq("user_id", currentUser.id);
-      membershipsMap = {}; (mm||[]).forEach(m => membershipsMap[m.conversation_id] = m);
-      const ids = (mm||[]).map(m => m.conversation_id);
+      const mm = await safeQuery(sb.from("conversation_members").select("conversation_id,is_pinned,last_read_at").eq("user_id", currentUser.id));
+      membershipsMap = {}; (mm.data||[]).forEach(m => membershipsMap[m.conversation_id] = m);
+      const ids = (mm.data||[]).map(m => m.conversation_id);
       if (!ids.length) { allChatsCache = []; $("navChatBadge").style.display = "none"; renderChatsList(); return; }
       const [cn, mem, ms] = await Promise.all([
-        sb.from("conversations").select("id,is_group,title,created_at").in("id", ids),
-        sb.from("conversation_members").select("conversation_id,user_id,last_read_at").in("conversation_id", ids),
-        sb.from("messages").select("conversation_id,sender_id,content,image_url,created_at").in("conversation_id", ids).order("created_at", { ascending: false })
+        safeQuery(sb.from("conversations").select("id,is_group,title,created_at").in("id", ids)),
+        safeQuery(sb.from("conversation_members").select("conversation_id,user_id,last_read_at").in("conversation_id", ids)),
+        safeQuery(sb.from("messages").select("conversation_id,sender_id,content,image_url,created_at").in("conversation_id", ids).order("created_at", { ascending: false }))
       ]);
       const mMap = {}, uIds = [];
       (mem.data||[]).forEach(m => { (mMap[m.conversation_id] = mMap[m.conversation_id] || []).push(m.user_id); uIds.push(m.user_id); });
@@ -1174,6 +1204,9 @@
     window.deleteComment = async (cid, pid) => { await sb.from("comments").delete().eq("id", cid).eq("author_id", currentUser.id); openCommentPostIds.add(pid); await loadFeed(); };
     window.toggleFollow = async (tid) => { if (!currentUser) return; myFollowing.has(tid) ? await sb.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid) : await sb.from("follows").insert({ follower_id: currentUser.id, following_id: tid }); await refreshAuthUI(); await loadFeed(); };
     window.deletePost = async (id) => { openMenuPostId = null; await sb.from("posts").delete().eq("id", id); await loadFeed(); };
+
+    window.addEventListener("error", (e) => showStatus(e.message || "Ошибка скрипта", true));
+    window.addEventListener("unhandledrejection", (e) => showStatus(e.reason?.message || "Ошибка сети", true));
 
     sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && currentUser) refreshAuthUI(); });
     (async () => { await refreshAuthUI(); await loadFeed(); await subscribeFeedRealtime(); })();
