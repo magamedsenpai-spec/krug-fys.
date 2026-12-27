@@ -1,448 +1,842 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#100e16" />
-  <title>Круг — FYs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101514" />
+  <title>круг. — Социальная сеть</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #100e16; --bg-elev: #171421; --surface-soft: rgba(255,255,255,0.045);
-      --line: rgba(255,255,255,0.085); --line-strong: rgba(168,85,247,0.45);
-      --text: #f5f2fc; --muted: #9d94b3; --purple: #8b5cf6; --purple-bright: #a855f7;
-      --purple-soft: rgba(139,92,246,0.22); --teal: #2dd4bf; --pink: #ec4899; --amber: #f59e0b;
+      --bg: #101514;
+      --surface: #161D1B;
+      --raised: #1C2522;
+      --hover: #22302B;
+      --text: #F0F5F2;
+      --text-2: #9EADA5;
+      --text-3: #82938A;
+      --border: #2C3934;
+      --accent: #78E5B0;
+      --on-accent: #13271F;
+      --accent-soft: #213D30;
+      --danger: #FF9D9D;
+      --danger-soft: rgba(255, 157, 157, 0.14);
+      --r-sm: 10px;
+      --r-md: 12px;
+      --r-card: 16px;
+      --r-dialog: 22px;
+      --r-pill: 999px;
+      --sidebar-w: 226px;
+      --rail-w: 318px;
+      --font: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
+
+    html[data-theme="light"] {
+      --bg: #F4F7F5;
+      --surface: #FFFFFF;
+      --raised: #EDF2EE;
+      --hover: #E1EBE4;
+      --text: #18251E;
+      --text-2: #52675B;
+      --text-3: #62766A;
+      --border: #D9E3DD;
+      --accent: #17754B;
+      --on-accent: #FFFFFF;
+      --accent-soft: #DCEFE2;
+      --danger: #A82835;
+      --danger-soft: rgba(168, 40, 53, 0.1);
+    }
+
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
-      margin: 0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      background: radial-gradient(circle at 18% -6%, rgba(139,92,246,0.16), transparent 46%),
-                  radial-gradient(circle at 88% 8%, rgba(236,72,153,0.09), transparent 42%), var(--bg);
-      color: var(--text); padding-bottom: 96px; overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      overscroll-behavior-x: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 0 14px 18px; }
-    svg.ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; flex-shrink: 0; }
+
+    svg.ico {
+      width: 20px; height: 20px; stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
     svg.ico.sm { width: 17px; height: 17px; }
     svg.ico.lg { width: 22px; height: 22px; }
 
-    .top-bar {
-      position: sticky; top: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 11px 14px; margin: 0 -14px 6px; background: rgba(16,14,22,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
-      transform: translateZ(0);
+    /* Brand mark */
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; display: block;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-      font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(135deg,var(--purple),var(--pink)); flex-shrink: 0; overflow: hidden;
+    .brand-word {
+      font-weight: 700; font-size: 24px; letter-spacing: -0.04em; line-height: 1;
+      color: var(--text);
     }
-    .avatar.sm { width: 42px; height: 42px; font-size: 15px; }
-    h1 { margin: 0; font-size: 19px; line-height: 1.15; }
-    .muted { color: var(--muted); font-size: 12px; }
 
-    .icon-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-soft); border: 1px solid var(--line); color: var(--text); padding: 0; cursor: pointer; }
-    .icon-btn.active { background: var(--purple-soft); border-color: var(--line-strong); color: #e9d5ff; }
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
 
-    .search-drawer { display: none; padding: 8px 0 10px; border-bottom: 1px solid var(--line); }
-    .search-drawer.open { display: block; }
-    .search-box { display: flex; align-items: center; gap: 8px; background: var(--surface-soft); border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 12px; }
-    .search-box input { border: 0; background: transparent; margin: 0; padding: 8px 0; font-size: 14px; }
-    .search-box input:focus { outline: none; }
-    .search-results { margin-top: 8px; display: none; }
-    .search-results.open { display: block; }
+    /* Desktop Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 20;
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 11px; padding: 2px 6px 20px;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .side-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 11px 12px; border: 0; border-radius: var(--r-md);
+      background: transparent; color: var(--text-2); font: inherit; font-weight: 600;
+      cursor: pointer; text-align: left; position: relative;
+      transition: background .15s, color .15s;
+    }
+    .side-btn:hover { background: var(--hover); color: var(--text); }
+    .side-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .side-btn .nav-dot {
+      position: static; margin-left: auto;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: var(--r-pill);
+    }
+    .side-footer {
+      border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .side-user {
+      display: flex; align-items: center; gap: 10px; padding: 6px;
+      border-radius: var(--r-md); cursor: pointer;
+    }
+    .side-user:hover { background: var(--hover); }
 
-    .seg-bar { display: flex; gap: 6px; padding: 8px 0 6px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
-    .seg-btn { padding: 5px 11px; font-size: 12px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
-    .seg-btn.active { background: var(--purple-soft); color: #fff; border-color: var(--line-strong); }
+    /* Mobile Topbar */
+    .mobile-topbar {
+      display: none;
+      position: sticky; top: 0; z-index: 25; height: 64px;
+      padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mobile-topbar .brand-mark { width: 34px; height: 34px; border-radius: 9px; }
+    .mobile-topbar .brand-word { font-size: 22px; }
 
-    .stream-block { padding: 14px 0; border-bottom: 1px solid var(--line); }
-    .auth-flow { padding: 20px 2px; border-bottom: 1px solid var(--line); }
-    .post-stream.highlight { background: rgba(139,92,246,0.08); }
+    /* Main Content */
+    .main-area {
+      flex: 1; min-width: 0; display: flex; flex-direction: column;
+    }
+    .status {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 12px 16px 0; padding: 10px 14px; border-radius: var(--r-md);
+      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); font-size: 13px;
+    }
+    .status.open { display: flex; }
+    .status.err { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-md);
+      background: var(--accent); color: var(--on-accent);
+      font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; touch-action: manipulation;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.secondary {
+      background: var(--raised); color: var(--text); border: 1px solid var(--border); font-weight: 600;
+    }
+    .btn.secondary:hover { background: var(--hover); }
+    .btn.ghost {
+      background: transparent; color: var(--text-2); min-height: 36px; padding: 0 10px; font-weight: 600;
+    }
+    .btn.ghost:hover { background: var(--hover); color: var(--text); }
+    .btn.danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: var(--r-sm); }
+
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center;
+      background: var(--raised); border: 1px solid var(--border); color: var(--text); padding: 0; cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--hover); }
+    .icon-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .icon-btn.accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
     input, textarea {
-      width: 100%; background: var(--surface-soft); color: var(--text); border: 1px solid var(--line);
-      border-radius: 14px; padding: 10px 13px; font-size: 14.5px; margin-bottom: 9px;
+      width: 100%; background: var(--raised); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 12px 14px; font: inherit; font-size: 14px; margin-bottom: 10px;
     }
-    input:focus, textarea:focus { outline: none; border-color: var(--purple-bright); background: rgba(255,255,255,0.065); }
-    input[type="file"] { padding: 8px 10px; font-size: 13px; }
-    textarea { min-height: 78px; resize: vertical; }
-    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    input::placeholder, textarea::placeholder { color: var(--text-3); }
+    input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+    input[type="file"] { padding: 9px 12px; font-size: 13px; }
+    textarea { min-height: 84px; resize: vertical; }
 
-    button {
-      background: linear-gradient(135deg,var(--purple),var(--purple-bright)); color: #fff; border: 0;
-      border-radius: 999px; padding: 9px 15px; font-weight: 600; font-size: 13.5px; cursor: pointer; touch-action: manipulation;
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--text-2); font-size: 12px; }
+    .subtle { color: var(--text-3); font-size: 12px; }
+
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 700; font-size: 15px; color: var(--on-accent);
+      background: var(--accent); flex-shrink: 0; overflow: hidden;
     }
-    button:hover { filter: brightness(1.08); }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    button.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--line); }
+    .avatar.sm { width: 34px; height: 34px; font-size: 13px; }
+    .avatar.lg { width: 46px; height: 46px; font-size: 16px; }
+    .avatar.xl { width: 76px; height: 76px; font-size: 28px; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .pill-chats { background: rgba(139,92,246,0.22); color: #e9d5ff; }
-    .pill-feed { background: rgba(45,212,191,0.16); color: #99f6e4; }
-    .pill-group { background: rgba(236,72,153,0.2); color: #f9a8d4; }
-    .pill-pin { background: rgba(245,158,11,0.18); color: #fcd34d; }
-    .unread-badge { background: var(--purple-bright); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-
-    .profile-hero { margin: 0 -14px 4px; }
-    .profile-cover {
-      position: relative; width: 100%; aspect-ratio: 4 / 3.6; max-height: 390px;
-      background: linear-gradient(155deg,#2b1a4d 0%,#171321 70%,var(--bg) 100%);
-      display: grid; place-items: center; font-size: 80px; font-weight: 800; color: rgba(255,255,255,0.2); overflow: hidden; cursor: zoom-in;
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: var(--r-pill); font-size: 11px; font-weight: 700;
+      background: var(--raised); color: var(--text-2); border: 1px solid var(--border);
     }
-    .profile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .profile-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(16,14,22,0.42),rgba(16,14,22,0.06) 50%,var(--bg) 100%); pointer-events: none; }
-    .profile-overlay-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3; display: flex; justify-content: space-between; align-items: center; }
-    .glass-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,14,22,0.74); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; padding: 0; }
-    .profile-identity { padding: 4px 16px 6px; }
-    .profile-name-big { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15; }
-
-    .profile-actions-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; padding: 6px 14px 8px; }
-    .action-tile-btn { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 15px; padding: 10px 6px; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
-    .profile-meta-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; flex-wrap: wrap; }
-    .stat-link { background: transparent; border: 0; padding: 0; color: var(--text); font-weight: 600; font-size: 12.5px; }
-
-    .info-flow { padding: 12px 2px 8px; border-bottom: 1px solid var(--line); }
-    .info-toggle { width: 100%; background: transparent; border: 0; padding: 0 0 6px; display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 15px; font-weight: 700; text-align: left; }
-    .info-row { padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05); }
-    .info-val { font-size: 14px; font-weight: 600; word-break: break-word; }
-    .info-lbl { font-size: 11.5px; color: var(--muted); }
-    .section-heading { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px 4px; gap: 8px; }
-    .section-heading h3 { margin: 0; font-size: 16px; }
-
-    .post-stream {
-      padding: 15px 0 13px; border-bottom: 1px solid var(--line); scroll-margin-top: 72px;
-      content-visibility: auto; contain-intrinsic-size: auto 320px;
+    .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .unread-badge {
+      background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill);
+      display: inline-grid; place-items: center;
     }
-    .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .post-author { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .post-text { white-space: pre-wrap; line-height: 1.5; margin: 0 0 10px; font-size: 15px; }
-    .tag-link { color: #c4b5fd; cursor: pointer; font-weight: 600; }
-    .link-card { display: block; padding: 8px 12px; margin-bottom: 10px; border-radius: 12px; background: var(--surface-soft); border-left: 3px solid var(--purple-bright); color: #e9d5ff; text-decoration: none; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .poll-box { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
-    .poll-opt { width: 100%; text-align: left; margin-top: 6px; padding: 8px 11px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--text); font-size: 13px; }
-    .poll-opt.voted { background: var(--purple-soft); border-color: var(--line-strong); }
+    .online-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+      display: inline-block; flex-shrink: 0;
+    }
 
-    .media-grid { display: grid; gap: 4px; margin: 0 -14px 10px; }
+    /* Auth Card */
+    .auth-wrap {
+      max-width: 420px; width: 100%; margin: 40px auto; padding: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-dialog);
+    }
+    .auth-wrap h2 { margin: 0 0 6px; font-size: 22px; }
+
+    /* Feed Layout */
+    .feed-container {
+      max-width: 640px; width: 100%; margin: 0 auto; padding: 20px 16px 96px;
+    }
+    .page-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .page-head h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; }
+    .page-head .sub { color: var(--text-2); font-size: 13px; margin-top: 2px; }
+
+    .tabs-line {
+      display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .tab-btn {
+      background: transparent; border: 0; border-bottom: 2px solid transparent;
+      color: var(--text-2); font: inherit; font-weight: 600; font-size: 14px;
+      padding: 10px 12px; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .composer-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
+      padding: 14px; margin-bottom: 16px; display: flex; gap: 12px; align-items: center; cursor: pointer;
+    }
+    .composer-card:hover { background: var(--raised); }
+    .composer-fake-input {
+      flex: 1; background: var(--raised); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 11px 14px; color: var(--text-3); font-size: 14px;
+    }
+
+    .post-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
+      padding: 16px; margin-bottom: 12px;
+      content-visibility: auto; contain-intrinsic-size: auto 240px;
+    }
+    .post-card.highlight { border-color: var(--accent); background: var(--accent-soft); }
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .post-author { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
+    .post-author strong { font-size: 14px; display: block; line-height: 1.25; }
+    .post-text { white-space: pre-wrap; line-height: 1.6; margin: 0 0 12px; font-size: 14px; word-break: break-word; }
+    .tag-link { color: var(--accent); cursor: pointer; font-weight: 600; }
+    .link-card {
+      display: block; padding: 9px 12px; margin-bottom: 10px; border-radius: var(--r-md);
+      background: var(--raised); border-left: 3px solid var(--accent);
+      color: var(--text); text-decoration: none; font-size: 13px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .poll-box {
+      background: var(--raised); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 12px; margin-bottom: 12px;
+    }
+    .poll-opt {
+      width: 100%; text-align: left; margin-top: 6px; padding: 9px 12px;
+      border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .poll-opt.voted { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .media-grid { display: grid; gap: 4px; margin-bottom: 12px; border-radius: var(--r-md); overflow: hidden; }
     .media-grid.g1 { grid-template-columns: 1fr; }
     .media-grid.g2, .media-grid.g3, .media-grid.g4 { grid-template-columns: 1fr 1fr; }
-    .media-grid img { width: 100%; height: 230px; object-fit: cover; display: block; cursor: zoom-in; }
-    .media-grid.g1 img { max-height: 490px; height: auto; }
-    .preview-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .preview-strip img { width: 66px; height: 66px; object-fit: cover; border-radius: 10px; }
+    .media-grid img { width: 100%; height: 220px; object-fit: cover; display: block; cursor: zoom-in; }
+    .media-grid.g1 img { max-height: 460px; height: auto; }
+    .preview-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .preview-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
 
-    .post-actions { display: flex; align-items: center; gap: 7px; }
-    .action-icon-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-soft); border: 1px solid transparent; color: var(--muted); padding: 6px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
-    .action-icon-btn.liked { color: #e9d5ff; background: var(--purple-soft); border-color: var(--line-strong); }
-    .mini-pill-btn { background: var(--surface-soft); border: 1px solid var(--line); color: var(--muted); padding: 5px 10px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; }
+    .post-actions { display: flex; align-items: center; gap: 6px; }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px;
+      border-radius: var(--r-pill); background: transparent; border: 1px solid transparent;
+      color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .act-btn:hover { background: var(--hover); color: var(--text); }
+    .act-btn.liked { color: var(--accent); background: var(--accent-soft); }
 
     .menu-wrap { position: relative; }
-    .dots-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--muted); padding: 0; }
-    .post-menu { display: none; position: absolute; right: 0; top: 38px; z-index: 25; min-width: 210px; background: #1d1928; border: 1px solid var(--line); border-radius: 14px; padding: 5px; box-shadow: 0 14px 32px rgba(0,0,0,0.55); }
+    .dots-btn {
+      width: 34px; height: 34px; border-radius: var(--r-sm); display: grid; place-items: center;
+      background: transparent; border: 0; color: var(--text-2); padding: 0; cursor: pointer;
+    }
+    .dots-btn:hover { background: var(--hover); color: var(--text); }
+    .post-menu {
+      display: none; position: absolute; right: 0; top: 38px; z-index: 30; min-width: 210px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 6px; box-shadow: 0 14px 32px rgba(0,0,0,0.35);
+    }
     .post-menu.open { display: block; }
-    .post-menu button { width: 100%; text-align: left; background: transparent; border-radius: 10px; padding: 8px 11px; font-size: 13px; color: var(--text); }
-    .post-menu button:hover { background: var(--purple-soft); }
-    .post-menu button.menu-del { color: #fda4af; }
+    .post-menu button {
+      width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px;
+      padding: 9px 11px; font: inherit; font-size: 13px; color: var(--text); cursor: pointer;
+    }
+    .post-menu button:hover { background: var(--hover); }
+    .post-menu button.menu-del { color: var(--danger); }
 
-    .comments { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05); }
+    .comments { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .comments.open { display: block; }
     .comment { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 6px; }
-    .comment-form { display: flex; gap: 7px; margin-top: 7px; align-items: center; }
+    .comment-form { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
 
-    .status { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 13px; border-radius: 16px; background: var(--purple-soft); border: 1px solid var(--line-strong); margin: 8px 0; font-size: 13px; }
-    .status.open { display: flex; }
-    .status.err { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.55); color: #fecdd3; }
-
-    .chat-item { display: flex; align-items: center; gap: 11px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 66px; }
+    /* Chats Split Layout (Desktop) */
+    .chats-split {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+    .chat-rail {
+      width: var(--rail-w);
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .chat-rail-head {
+      padding: 18px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-rail-head h1 { margin: 0; font-size: 24px; font-weight: 700; }
+    .chat-filter-row { display: flex; gap: 6px; margin-top: 10px; }
+    .chip-btn {
+      padding: 5px 11px; border-radius: var(--r-pill); font: inherit; font-size: 12px; font-weight: 600;
+      background: var(--raised); color: var(--text-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .chat-list-scroll { flex: 1; overflow-y: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+    .chat-item {
+      display: flex; align-items: center; gap: 11px; padding: 11px 10px;
+      border-radius: var(--r-md); cursor: pointer; margin-bottom: 2px;
+      content-visibility: auto; contain-intrinsic-size: auto 66px;
+    }
+    .chat-item:hover { background: var(--hover); }
+    .chat-item.active { background: var(--accent-soft); }
     .chat-meta { flex: 1; min-width: 0; }
     .chat-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .chat-preview { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .chat-title-row strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-preview { color: var(--text-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
-    .chat-room { display: none; position: fixed; inset: 0; z-index: 40; background: var(--bg); flex-direction: column; padding-bottom: env(safe-area-inset-bottom); will-change: transform; }
-    .chat-room.open { display: flex; }
-    .chat-room-head { display: flex; align-items: center; gap: 7px; padding: 10px 12px; background: rgba(16,14,22,0.96); border-bottom: 1px solid var(--line); }
-    .pinned-msg-bar { display: none; padding: 6px 12px; background: rgba(245,158,11,0.12); border-bottom: 1px solid rgba(245,158,11,0.35); font-size: 12px; color: #fde68a; }
-    .pinned-msg-bar.open { display: block; }
-    .chat-search-bar { display: none; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--bg-elev); }
-    .chat-search-bar.open { display: block; }
-    .msg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 12px; -webkit-overflow-scrolling: touch; }
-    .msg { max-width: 82%; padding: 9px 13px; border-radius: 18px; background: var(--bg-elev); border: 1px solid var(--line); align-self: flex-start; content-visibility: auto; contain-intrinsic-size: auto 64px; }
-    .msg.mine { background: linear-gradient(135deg,rgba(139,92,246,0.4),rgba(168,85,247,0.24)); border-color: var(--line-strong); align-self: flex-end; }
-    .msg-meta { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
-    .msg-quote { font-size: 11.5px; color: #e9d5ff; background: rgba(255,255,255,0.06); border-left: 2px solid var(--purple-bright); padding: 3px 7px; border-radius: 7px; margin-bottom: 4px; }
-    .msg-body { white-space: pre-wrap; word-break: break-word; font-size: 13.8px; }
-    .msg-img { max-width: 230px; max-height: 230px; border-radius: 12px; display: block; margin-top: 5px; object-fit: cover; cursor: zoom-in; }
-    .msg audio { height: 32px; max-width: 220px; margin-top: 5px; }
-    .msg-actions { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
-
-    .msg-mini {
-      background: rgba(16,14,22,0.88);
-      border: 1px solid var(--line); color: var(--muted);
-      padding: 3px 8px; font-size: 11px; border-radius: 12px; font-weight: 600;
+    /* Chat Room Pane */
+    .chat-room {
+      flex: 1; min-width: 0; display: flex; flex-direction: column;
+      height: 100vh; background: var(--bg);
     }
-    .msg-mini.active { background: var(--purple-soft); border-color: var(--line-strong); color: #fff; }
+    .chat-empty-pane {
+      flex: 1; display: grid; place-items: center; color: var(--text-2); padding: 24px; text-align: center;
+    }
+    .chat-room-head {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+      background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .chat-back-btn { display: none; }
+    .pinned-msg-bar {
+      display: none; padding: 7px 16px; background: var(--accent-soft);
+      border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--text);
+    }
+    .pinned-msg-bar.open { display: block; }
+    .chat-search-bar {
+      display: none; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .chat-search-bar.open { display: block; }
+
+    .msg-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      padding: 16px; -webkit-overflow-scrolling: touch;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .msg {
+      max-width: 78%; padding: 10px 13px; border-radius: 16px;
+      background: var(--raised); border: 1px solid var(--border); align-self: flex-start;
+      content-visibility: auto; contain-intrinsic-size: auto 64px;
+    }
+    .msg.mine {
+      background: var(--accent-soft); border-color: var(--accent); align-self: flex-end;
+    }
+    .msg-meta {
+      font-size: 10.5px; color: var(--text-2); margin-bottom: 3px;
+      display: flex; justify-content: space-between; gap: 10px;
+    }
+    .msg-quote {
+      font-size: 11.5px; color: var(--text-2); background: var(--surface);
+      border-left: 2px solid var(--accent); padding: 4px 8px; border-radius: 6px; margin-bottom: 5px;
+    }
+    .msg-body { white-space: pre-wrap; word-break: break-word; font-size: 14px; }
+    .msg-img { max-width: 240px; max-height: 240px; border-radius: 12px; display: block; margin-top: 6px; object-fit: cover; cursor: zoom-in; }
+    .msg audio { height: 34px; max-width: 220px; margin-top: 6px; }
+    .msg-actions { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
+    .msg-mini {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+      padding: 2px 8px; font-size: 11px; border-radius: var(--r-pill); font-weight: 600; cursor: pointer;
+    }
+    .msg-mini.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
     .voice-bar {
       display: none; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 7px 12px; background: rgba(244,63,94,0.14); border-top: 1px solid rgba(244,63,94,0.4); font-size: 12.5px;
+      padding: 8px 16px; background: var(--danger-soft); border-top: 1px solid var(--danger); font-size: 13px;
     }
     .voice-bar.open { display: flex; }
-    .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #f43f5e; animation: pulse 1s infinite; display: inline-block; }
+    .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); animation: pulse 1s infinite; display: inline-block; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
 
-    .reply-bar { display: none; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(139,92,246,0.14); border-top: 1px solid var(--line-strong); font-size: 12px; }
+    .reply-bar {
+      display: none; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 16px; background: var(--accent-soft); border-top: 1px solid var(--accent); font-size: 12.5px;
+    }
     .reply-bar.open { display: flex; }
-    .chat-room-bar { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: rgba(16,14,22,0.96); border-top: 1px solid var(--line); }
+    .chat-composer {
+      display: flex; gap: 8px; align-items: center; padding: 10px 14px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
 
-    .fab-chat { position: fixed; right: 16px; bottom: 86px; z-index: 28; width: 52px; height: 52px; border-radius: 50%; display: none; place-items: center; background: linear-gradient(135deg,var(--purple),var(--pink)); transform: translateZ(0); }
-    .fab-chat.visible { display: grid; }
+    /* Profile & Settings */
+    .profile-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
+      padding: 20px; margin-bottom: 16px;
+    }
+    .profile-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .profile-stats { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+    .stat-btn {
+      background: transparent; border: 0; padding: 0; color: var(--text); font: inherit;
+      font-weight: 700; cursor: pointer;
+    }
+    .stat-btn span { color: var(--text-2); font-weight: 400; }
 
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(8,7,12,0.82); align-items: flex-end; justify-content: center; }
+    .settings-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-card); margin-bottom: 10px;
+    }
+
+    /* Modals & Lightbox */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(8, 12, 11, 0.72); align-items: center; justify-content: center; padding: 16px;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet { width: 100%; max-width: 760px; max-height: 86vh; overflow-y: auto; background: var(--bg-elev); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 16px; will-change: transform; }
+    .modal-sheet {
+      width: 100%; max-width: 500px; max-height: 86vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-dialog);
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .modal-sheet h2 { margin: 0; font-size: 19px; }
 
-    .lightbox { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(6,5,10,0.95); flex-direction: column; }
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: rgba(6, 10, 9, 0.94); flex-direction: column;
+    }
     .lightbox.open { display: flex; }
-    .lightbox-top { display: flex; justify-content: space-between; padding: 12px 14px; }
+    .lightbox-top { display: flex; justify-content: space-between; padding: 14px 16px; }
     .lightbox-stage { flex: 1; display: grid; place-items: center; overflow: auto; padding: 10px; }
-    .lightbox-stage img { max-width: 100%; max-height: 84vh; border-radius: 12px; transition: transform .18s ease-out; will-change: transform; }
+    .lightbox-stage img { max-width: 100%; max-height: 84vh; border-radius: 12px; transition: transform .18s ease-out; }
     .lightbox-stage img.zoomed { transform: scale(1.85); cursor: zoom-out; }
 
+    /* Mobile Bottom Nav */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; justify-content: space-around; align-items: center;
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(16,14,22,0.96); border-top: 1px solid var(--line);
-      transform: translateZ(0);
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      height: calc(67px + env(safe-area-inset-bottom));
+      padding: 6px 8px env(safe-area-inset-bottom);
+      background: var(--surface); border-top: 1px solid var(--border);
+      justify-content: space-around; align-items: center;
     }
-    .nav-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; color: var(--muted); padding: 5px 8px; border-radius: 14px; font-size: 10.5px; min-width: 54px; }
-    .nav-btn.active-chats { background: var(--purple-soft); color: #fff; }
-    .nav-btn.active-feed { background: rgba(45,212,191,0.14); color: #fff; }
-    .nav-btn.active-activity { background: rgba(245,158,11,0.14); color: #fff; }
-    .nav-btn.active-profile { background: rgba(236,72,153,0.15); color: #fff; }
-    .nav-avatar { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; background: linear-gradient(135deg,var(--purple),var(--pink)); overflow: hidden; border: 1.5px solid rgba(255,255,255,0.55); }
-    .nav-create { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg,var(--purple),var(--purple-bright)); color: #fff; display: grid; place-items: center; padding: 0; min-width: 48px; }
-    .nav-dot { position: absolute; top: 1px; right: 5px; background: var(--purple-bright); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; }
+    .bnav-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: transparent; border: 0; color: var(--text-2);
+      padding: 6px 12px; border-radius: var(--r-md); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--accent); }
+    .bnav-dot {
+      position: absolute; top: 1px; right: 6px;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: var(--r-pill);
+    }
+
+    /* Responsive Breakpoints (KRUG 1.0) */
+    @media (max-width: 1120px) and (min-width: 641px) {
+      :root { --sidebar-w: 84px; --rail-w: 290px; }
+      .side-label, .sidebar-brand .brand-word, .side-user-info, .side-btn .nav-dot { display: none; }
+      .side-btn { justify-content: center; }
+      .sidebar-brand { justify-content: center; padding: 2px 0 20px; }
+      .side-user { justify-content: center; }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .mobile-topbar { display: flex; }
+      .bottom-nav { display: flex; }
+      .feed-container { padding: 14px 14px 90px; }
+      .chats-split { height: calc(100vh - 64px); }
+      .chat-rail { width: 100%; height: calc(100vh - 64px - 67px - env(safe-area-inset-bottom)); border-right: 0; }
+      .chat-room {
+        display: none; position: fixed; inset: 0; z-index: 45; height: 100dvh; width: 100%;
+      }
+      .chat-room.mobile-open { display: flex; }
+      .chat-back-btn { display: grid; }
+      .chat-empty-pane { display: none; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-sheet { border-radius: 22px 22px 0 0; max-width: 100%; }
+    }
   </style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
     <defs>
-      <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-      <symbol id="ico-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L20 10.5l-5.1 2.4L12 19l-2.9-6.1L4 10.5l6.1-1.9L12 3z"/></symbol>
+      <symbol id="krug-mark" viewBox="0 0 256 256">
+        <rect width="256" height="256" rx="66" fill="#78E5B0"/>
+        <path d="M180 128a52 52 0 1 1-52-52" fill="none" stroke="#13271F" stroke-width="26" stroke-linecap="round"/>
+        <circle cx="178" cy="78" r="18" fill="#13271F"/>
+      </symbol>
+      <symbol id="ico-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></symbol>
       <symbol id="ico-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></symbol>
+      <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
       <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+      <symbol id="ico-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
       <symbol id="ico-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-      <symbol id="ico-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
       <symbol id="ico-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
-      <symbol id="ico-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
-      <symbol id="ico-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></symbol>
       <symbol id="ico-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
-      <symbol id="ico-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></symbol>
-      <symbol id="ico-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
-      <symbol id="ico-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></symbol>
+      <symbol id="ico-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="ico-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="ico-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
       <symbol id="ico-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></symbol>
+      <symbol id="ico-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></symbol>
+      <symbol id="ico-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="ico-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+      <symbol id="ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
     </defs>
   </svg>
 
-  <div class="wrap" id="swipeWrap">
-    <div class="top-bar">
-      <div class="brand">
-        <div class="avatar" id="headerAvatar">К</div>
-        <div>
-          <div style="display:flex;align-items:center;gap:7px"><h1>Круг</h1><span class="pill pill-feed" id="headerBadge">Лента</span></div>
-          <div class="muted" id="sessionInfo">Подключаем базу FYs...</div>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <svg class="brand-mark"><use href="#krug-mark"/></svg>
+        <span class="brand-word">круг.</span>
+      </div>
+      <nav class="side-nav">
+        <button type="button" class="side-btn active" data-tab="feed"><svg class="ico"><use href="#ico-home"/></svg><span class="side-label">Лента</span></button>
+        <button type="button" class="side-btn" data-tab="chats"><svg class="ico"><use href="#ico-chat"/></svg><span class="side-label">Чаты</span><span class="nav-dot" id="sideChatBadge" style="display:none">0</span></button>
+        <button type="button" class="side-btn" data-tab="search"><svg class="ico"><use href="#ico-search"/></svg><span class="side-label">Поиск</span></button>
+        <button type="button" class="side-btn" data-tab="activity"><svg class="ico"><use href="#ico-bell"/></svg><span class="side-label">Уведомления</span><span class="nav-dot" id="sideActivityBadge" style="display:none">0</span></button>
+        <button type="button" class="side-btn" data-tab="profile"><svg class="ico"><use href="#ico-user"/></svg><span class="side-label">Профиль</span></button>
+      </nav>
+      <div class="side-footer">
+        <button type="button" class="side-btn" data-tab="settings"><svg class="ico"><use href="#ico-gear"/></svg><span class="side-label">Настройки</span></button>
+        <div class="side-user" id="sideUserBox" onclick="setTab('profile')">
+          <div class="avatar sm" id="sideAvatar">К</div>
+          <div class="side-user-info" style="min-width:0">
+            <div id="sideUserName" style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Гость</div>
+            <div id="sideUserHandle" class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Вход</div>
+          </div>
         </div>
       </div>
-      <button type="button" class="icon-btn" id="searchToggleBtn" title="Поиск"><svg class="ico"><use href="#ico-search"/></svg></button>
-    </div>
+    </aside>
 
-    <div class="search-drawer" id="searchDrawer">
-      <div class="search-box">
-        <span class="muted" style="display:inline-flex"><svg class="ico sm"><use href="#ico-search"/></svg></span>
-        <input type="text" id="globalSearchInput" placeholder="Поиск постов, людей и чатов..." />
-        <button type="button" class="secondary" id="closeSearchBtn" style="padding:5px 10px">✕</button>
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="mobile-topbar">
+        <div class="row" style="gap:9px">
+          <svg class="brand-mark"><use href="#krug-mark"/></svg>
+          <span class="brand-word">круг.</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="icon-btn" id="mobActivityBtn" aria-label="Уведомления"><svg class="ico sm"><use href="#ico-bell"/></svg></button>
+          <button type="button" class="icon-btn" id="mobSettingsBtn" aria-label="Настройки"><svg class="ico sm"><use href="#ico-gear"/></svg></button>
+        </div>
+      </header>
+
+      <div class="status" id="statusBox">
+        <span id="statusText"></span>
+        <button type="button" class="btn secondary sm" id="retryStatusBtn" style="display:none">Повторить</button>
       </div>
-      <div class="search-results" id="searchResults"></div>
-    </div>
 
-    <div class="status" id="statusBox">
-      <span id="statusText"></span>
-      <button type="button" class="secondary" id="retryStatusBtn" style="display:none;padding:3px 10px;font-size:12px">Повторить</button>
-    </div>
-
-    <section class="auth-flow" id="authCard">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:19px">Вход или регистрация</h2><span class="pill pill-chats">FYs</span></div>
-      <input type="email" id="emailInput" placeholder="Email" />
-      <input type="password" id="passwordInput" placeholder="Пароль (от 6 символов)" />
-      <input type="text" id="usernameInput" placeholder="Никнейм (для регистрации)" />
-      <div class="row"><button id="loginBtn">Войти</button><button class="secondary" id="signupBtn">Регистрация</button></div>
-    </section>
-
-    <div id="feedSection">
-      <div class="seg-bar">
-        <button type="button" class="seg-btn active" data-f="all">Все</button>
-        <button type="button" class="seg-btn" data-f="following">Подписки</button>
-        <button type="button" class="seg-btn" data-f="media">Фото</button>
-        <button type="button" class="seg-btn" data-f="polls">Опросы</button>
-        <span class="pill pill-pin" id="activeTagPill" style="display:none;cursor:pointer"></span>
-      </div>
-      <section id="feed"></section>
-      <div id="feedSentinel" class="muted" style="padding:12px;text-align:center"></div>
-    </div>
-
-    <div id="chatsSection" style="display:none"><div id="chatList"></div></div>
-    <div id="activitySection" style="display:none"><div id="activityList"></div></div>
-
-    <div id="profileSection" style="display:none">
-      <section class="profile-hero">
-        <div class="profile-cover" id="profileCover">К</div>
-        <div class="profile-overlay-top">
-          <span class="pill pill-chats" id="profileOnlinePill">● онлайн</span>
-          <div class="menu-wrap">
-            <button type="button" class="glass-circle" id="profileMenuBtn"><svg class="ico"><use href="#ico-dots"/></svg></button>
-            <div class="post-menu" id="profileMenu">
-              <button type="button" id="openEditProfileBtn">Редактировать профиль</button>
-              <button type="button" id="openBlockedFromDotsBtn">Чёрный список</button>
-              <button type="button" id="exportPostsBtn">Экспорт постов (JSON)</button>
-              <button type="button" id="clearCacheBtn">Сбросить кэш</button>
-              <button type="button" class="menu-del" id="logoutBtn">Выйти</button>
+      <!-- Auth Screen -->
+      <section id="authSection" style="display:none;padding:0 14px">
+        <div class="auth-wrap">
+          <div class="row" style="gap:10px;margin-bottom:14px">
+            <svg class="brand-mark"><use href="#krug-mark"/></svg>
+            <div>
+              <h2>Вход в круг.</h2>
+              <div class="muted">Ближе к своим.</div>
             </div>
           </div>
-        </div>
-        <div class="profile-identity">
-          <h2 class="profile-name-big" id="profileDisplayName">@user</h2>
-          <div class="muted" id="profileHandleLine">@user · FYs</div>
-        </div>
-        <div class="profile-actions-3">
-          <button type="button" class="action-tile-btn" id="quickPhotoBtn"><svg class="ico lg"><use href="#ico-camera"/></svg><span>Фото</span></button>
-          <button type="button" class="action-tile-btn" id="quickEditBtn"><svg class="ico lg"><use href="#ico-edit"/></svg><span>Изменить</span></button>
-          <button type="button" class="action-tile-btn" id="quickMenuBtn"><svg class="ico lg"><use href="#ico-gear"/></svg><span>Меню</span></button>
-        </div>
-        <div class="profile-meta-strip">
-          <div class="row" style="gap:9px">
-            <span id="profilePostsStat">Постов: 0</span>
-            <button type="button" class="stat-link" id="openFollowingModalBtn">Подписок: 0</button>
-            <button type="button" class="stat-link" id="openFollowersModalBtn">Подписчиков: 0</button>
+          <input type="email" id="emailInput" placeholder="Email" autocomplete="email" />
+          <input type="password" id="passwordInput" placeholder="Пароль (от 6 символов)" autocomplete="current-password" />
+          <input type="text" id="usernameInput" placeholder="Никнейм (для регистрации)" />
+          <div class="row" style="margin-top:6px">
+            <button type="button" class="btn" id="loginBtn" style="flex:1">Войти</button>
+            <button type="button" class="btn secondary" id="signupBtn" style="flex:1">Регистрация</button>
           </div>
-          <span id="profileBioShort"></span>
         </div>
       </section>
 
-      <section class="info-flow">
-        <button type="button" class="info-toggle" id="toggleInfoBtn"><span id="infoChevron">⌄</span><span>Информация</span></button>
-        <div id="infoBody">
-          <div class="info-row"><div class="info-val" id="infoId">—</div><div class="info-lbl">ID</div></div>
-          <div class="info-row"><div class="info-val" id="infoEmail">—</div><div class="info-lbl">Аккаунт</div></div>
-          <div class="info-row"><div class="info-val" id="infoBio">—</div><div class="info-lbl">О себе</div></div>
-          <div class="info-row"><div class="info-val" id="infoUsername">@user</div><div class="info-lbl">Никнейм</div></div>
+      <!-- Feed Screen -->
+      <section id="feedSection" class="feed-container">
+        <div class="page-head">
+          <div>
+            <h1>Лента</h1>
+            <div class="sub">Ближе к своим.</div>
+          </div>
+          <button type="button" class="btn sm" id="openNewPostBtn"><svg class="ico sm"><use href="#ico-plus"/></svg><span>Новый пост</span></button>
+        </div>
+        <div class="tabs-line">
+          <button type="button" class="tab-btn active" data-f="all">Для тебя</button>
+          <button type="button" class="tab-btn" data-f="following">Подписки</button>
+          <button type="button" class="tab-btn" data-f="media">Фото</button>
+          <button type="button" class="tab-btn" data-f="polls">Опросы</button>
+        </div>
+        <div class="row" id="activeTagRow" style="display:none;margin-bottom:12px">
+          <span class="pill accent" id="activeTagPill" style="cursor:pointer"></span>
+        </div>
+        <div class="composer-card" id="quickComposerCard">
+          <div class="avatar sm" id="composerAvatar">К</div>
+          <div class="composer-fake-input">Что нового?</div>
+        </div>
+        <div id="feed"></div>
+        <div id="feedSentinel" class="muted" style="padding:16px;text-align:center"></div>
+      </section>
+
+      <!-- Chats Split Screen -->
+      <section id="chatsSection" class="chats-split" style="display:none">
+        <div class="chat-rail">
+          <div class="chat-rail-head">
+            <div class="row" style="justify-content:space-between">
+              <h1>Сообщения</h1>
+              <button type="button" class="icon-btn accent" id="openCreateChatBtn" title="Новый чат"><svg class="ico sm"><use href="#ico-edit"/></svg></button>
+            </div>
+            <input type="text" id="chatListSearchInput" placeholder="Поиск диалогов..." style="margin:12px 0 0" />
+            <div class="chat-filter-row">
+              <button type="button" class="chip-btn active" data-cf="all">Все</button>
+              <button type="button" class="chip-btn" data-cf="unread">Непрочитанные</button>
+              <button type="button" class="chip-btn" data-cf="groups">Группы</button>
+            </div>
+          </div>
+          <div class="chat-list-scroll" id="chatList"></div>
+        </div>
+
+        <div class="chat-empty-pane" id="chatEmptyPane">
+          <div>
+            <svg class="brand-mark" style="margin:0 auto 12px;width:48px;height:48px"><use href="#krug-mark"/></svg>
+            <div style="font-weight:700;color:var(--text);font-size:16px">Выбери диалог</div>
+            <div class="muted" style="margin-top:4px">Или создай новый чат кнопкой справа сверху.</div>
+          </div>
+        </div>
+
+        <div class="chat-room" id="chatRoom" style="display:none">
+          <div class="chat-room-head">
+            <button type="button" class="icon-btn chat-back-btn" id="backFromChatBtn" aria-label="Назад"><svg class="ico"><use href="#ico-back"/></svg></button>
+            <div class="avatar sm" id="chatRoomAvatar">Ч</div>
+            <div style="flex:1;min-width:0">
+              <div id="chatRoomTitle" style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Чат</div>
+              <div class="muted" id="chatTypingIndicator">В сети</div>
+            </div>
+            <button type="button" class="icon-btn" id="toggleChatSearchBtn" title="Поиск по чату"><svg class="ico sm"><use href="#ico-search"/></svg></button>
+            <button type="button" class="icon-btn" id="togglePinChatBtn" title="Закрепить чат"><svg class="ico sm"><use href="#ico-pin"/></svg></button>
+            <button type="button" class="icon-btn" id="leaveChatBtn" title="Выйти из чата">⇥</button>
+          </div>
+          <div class="pinned-msg-bar" id="pinnedMsgBar"></div>
+          <div class="chat-search-bar" id="chatSearchBar"><input type="text" id="chatSearchInput" placeholder="Поиск по переписке..." style="margin:0" /></div>
+          <div class="msg-list" id="msgList"></div>
+          <div class="voice-bar" id="voiceBar">
+            <span class="row" style="gap:6px"><span class="rec-dot"></span><strong id="voiceTimer">00:00</strong><span class="muted" id="voiceStateLbl">Запись ГС</span></span>
+            <div class="row" style="gap:5px">
+              <button type="button" class="btn secondary sm" id="pauseVoiceBtn">Пауза</button>
+              <button type="button" class="btn secondary sm" id="cancelVoiceBtn">Отмена</button>
+              <button type="button" class="btn sm" id="sendVoiceBtn">Отправить</button>
+            </div>
+          </div>
+          <div class="reply-bar" id="replyBar">
+            <span id="replyBarText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            <button type="button" class="btn ghost sm" id="cancelReplyBtn">✕</button>
+          </div>
+          <div class="chat-composer">
+            <input type="file" id="msgImageInput" accept="image/*" style="display:none" />
+            <button type="button" class="icon-btn" id="attachMsgImgBtn" title="Фото"><svg class="ico sm"><use href="#ico-camera"/></svg></button>
+            <button type="button" class="icon-btn" id="voiceBtn" title="Голосовое"><svg class="ico sm"><use href="#ico-mic"/></svg></button>
+            <input type="text" id="msgInput" placeholder="Написать сообщение..." style="margin:0;flex:1" disabled />
+            <button type="button" class="icon-btn accent" id="sendMsgBtn" disabled title="Отправить"><svg class="ico sm"><use href="#ico-send"/></svg></button>
+          </div>
         </div>
       </section>
 
-      <div class="section-heading">
-        <h3>Мои посты</h3>
-        <div class="row" style="gap:5px">
-          <button type="button" class="seg-btn active" id="myTabPostsBtn">Посты</button>
-          <button type="button" class="seg-btn" id="myTabSavedBtn">Избранное</button>
+      <!-- Search Screen -->
+      <section id="searchSection" class="feed-container" style="display:none">
+        <div class="page-head"><div><h1>Поиск</h1><div class="sub">Люди и публикации</div></div></div>
+        <input type="text" id="globalSearchInput" placeholder="Поиск по @нику или тексту поста..." />
+        <div id="searchResults"></div>
+      </section>
+
+      <!-- Activity / Notifications Screen -->
+      <section id="activitySection" class="feed-container" style="display:none">
+        <div class="page-head"><div><h1>Уведомления</h1><div class="sub">Лайки, комментарии и подписки</div></div></div>
+        <div id="activityList"></div>
+      </section>
+
+      <!-- Profile Screen -->
+      <section id="profileSection" class="feed-container" style="display:none">
+        <div class="page-head">
+          <h1>Профиль</h1>
+          <button type="button" class="btn secondary sm" id="openEditProfileBtn"><svg class="ico sm"><use href="#ico-edit"/></svg><span>Изменить</span></button>
         </div>
-      </div>
-      <section id="myPostsStream"></section>
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="avatar xl" id="profileAvatarBig">К</div>
+            <div style="flex:1;min-width:180px">
+              <div id="profileDisplayName" style="font-size:21px;font-weight:700">@user</div>
+              <div id="profileHandleLine" class="muted">@user</div>
+              <div id="profileBioText" style="margin-top:6px;font-size:14px"></div>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <span class="stat-btn" id="profilePostsStat">0 <span>постов</span></span>
+            <button type="button" class="stat-btn" id="openFollowingModalBtn">0 <span>подписок</span></button>
+            <button type="button" class="stat-btn" id="openFollowersModalBtn">0 <span>подписчиков</span></button>
+          </div>
+        </div>
+        <div class="tabs-line">
+          <button type="button" class="tab-btn active" id="myTabPostsBtn">Мои посты</button>
+          <button type="button" class="tab-btn" id="myTabSavedBtn">Избранное</button>
+        </div>
+        <div id="myPostsStream"></div>
+      </section>
+
+      <!-- Settings Screen -->
+      <section id="settingsSection" class="feed-container" style="display:none">
+        <div class="page-head"><div><h1>Настройки</h1><div class="sub">Тема, аккаунт и безопасность</div></div></div>
+        <div class="settings-row">
+          <div><strong>Тема оформления</strong><div class="muted" id="themeLabel">Тёмная</div></div>
+          <button type="button" class="btn secondary sm" id="toggleThemeBtn"><svg class="ico sm"><use href="#ico-moon"/></svg><span>Переключить</span></button>
+        </div>
+        <div class="settings-row">
+          <div><strong>Аккаунт</strong><div class="muted" id="settingsEmail">—</div></div>
+          <span class="pill accent">В сети</span>
+        </div>
+        <div class="settings-row">
+          <div><strong>Чёрный список</strong><div class="muted">Скрытые пользователи</div></div>
+          <button type="button" class="btn secondary sm" id="openBlockedBtn">Открыть</button>
+        </div>
+        <div class="settings-row">
+          <div><strong>Экспорт постов</strong><div class="muted">Скачать свои публикации в JSON</div></div>
+          <button type="button" class="btn secondary sm" id="exportPostsBtn">Скачать</button>
+        </div>
+        <div class="settings-row">
+          <div><strong>Сброс кэша</strong><div class="muted">Очистить черновики, реакции и сохранённое</div></div>
+          <button type="button" class="btn secondary sm" id="clearCacheBtn">Сбросить</button>
+        </div>
+        <div class="settings-row" style="border-color:var(--danger)">
+          <div><strong style="color:var(--danger)">Выход</strong><div class="muted">Завершить текущую сессию</div></div>
+          <button type="button" class="btn danger sm" id="logoutBtn">Выйти</button>
+        </div>
+      </section>
     </div>
   </div>
 
-  <button type="button" class="fab-chat" id="openCreateChatBtn" title="Новый чат"><svg class="ico lg"><use href="#ico-plus"/></svg></button>
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button type="button" class="bnav-btn active" data-tab="feed"><svg class="ico"><use href="#ico-home"/></svg><span>Лента</span></button>
+    <button type="button" class="bnav-btn" data-tab="chats"><span class="bnav-dot" id="mobChatBadge" style="display:none">0</span><svg class="ico"><use href="#ico-chat"/></svg><span>Чаты</span></button>
+    <button type="button" class="bnav-btn" data-tab="search"><svg class="ico"><use href="#ico-search"/></svg><span>Поиск</span></button>
+    <button type="button" class="bnav-btn" data-tab="profile"><svg class="ico"><use href="#ico-user"/></svg><span>Профиль</span></button>
+  </nav>
 
-  <div class="chat-room" id="chatRoom">
-    <div class="chat-room-head">
-      <button type="button" class="secondary" id="backFromChatBtn">←</button>
-      <div class="avatar sm" id="chatRoomAvatar">Ч</div>
-      <div style="flex:1;min-width:0">
-        <div id="chatRoomTitle" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Чат</div>
-        <div class="muted" id="chatTypingIndicator">Realtime</div>
-      </div>
-      <button type="button" class="secondary" id="toggleChatSearchBtn" style="padding:6px 9px"><svg class="ico sm"><use href="#ico-search"/></svg></button>
-      <button type="button" class="secondary" id="togglePinChatBtn" style="padding:6px 9px"><svg class="ico sm"><use href="#ico-pin"/></svg></button>
-      <button type="button" class="secondary" id="leaveChatBtn" style="padding:6px 9px">⇥</button>
-      <button type="button" class="secondary" id="reportChatBtn" style="padding:6px 9px">!</button>
-    </div>
-    <div class="pinned-msg-bar" id="pinnedMsgBar"></div>
-    <div class="chat-search-bar" id="chatSearchBar"><input type="text" id="chatSearchInput" placeholder="Поиск по переписке..." style="margin:0" /></div>
-    <div class="msg-list" id="msgList"></div>
-    <div class="voice-bar" id="voiceBar">
-      <span class="row" style="gap:6px"><span class="rec-dot"></span><strong id="voiceTimer">00:00</strong><span class="muted" id="voiceStateLbl">Запись ГС</span></span>
-      <div class="row" style="gap:5px">
-        <button type="button" class="secondary" id="pauseVoiceBtn" style="padding:4px 10px">Пауза</button>
-        <button type="button" class="secondary" id="cancelVoiceBtn" style="padding:4px 10px">Отмена</button>
-        <button type="button" id="sendVoiceBtn" style="padding:4px 12px">Отправить</button>
-      </div>
-    </div>
-    <div class="reply-bar" id="replyBar">
-      <span id="replyBarText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-      <button type="button" class="secondary" id="cancelReplyBtn" style="padding:2px 8px">✕</button>
-    </div>
-    <div class="chat-room-bar">
-      <input type="file" id="msgImageInput" accept="image/*" style="display:none" />
-      <button type="button" class="secondary" id="attachMsgImgBtn" style="padding:8px 10px"><svg class="ico sm"><use href="#ico-camera"/></svg></button>
-      <button type="button" class="secondary" id="voiceBtn" style="padding:8px 10px"><svg class="ico sm"><use href="#ico-mic"/></svg></button>
-      <input type="text" id="msgInput" placeholder="Сообщение..." style="margin:0;flex:1" disabled />
-      <button id="sendMsgBtn" disabled><svg class="ico sm"><use href="#ico-send"/></svg></button>
-    </div>
-  </div>
-
-  <div class="lightbox" id="lightbox">
-    <div class="lightbox-top">
-      <div class="row"><button type="button" class="secondary" id="lightboxZoomBtn">Зум</button><a id="lightboxDownloadLink" download="krug-photo.webp" style="text-decoration:none"><button type="button" class="secondary">Сохранить</button></a></div>
-      <button type="button" class="secondary" id="closeLightboxBtn">✕</button>
-    </div>
-    <div class="lightbox-stage"><img id="lightboxImg" alt="" /></div>
-  </div>
-
-  <div class="modal-backdrop" id="editProfileModal"><div class="modal-sheet">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:17px">Профиль</h2><button type="button" class="secondary" id="closeEditProfileModalBtn">✕</button></div>
-    <input type="text" id="editNameInput" placeholder="Имя" />
-    <textarea id="editBioInput" placeholder="О себе..." style="min-height:64px"></textarea>
-    <input type="file" id="avatarInput" accept="image/*" />
-    <button type="button" id="saveProfileBtn">Сохранить</button>
-  </div></div>
-
+  <!-- Modals -->
   <div class="modal-backdrop" id="postModal"><div class="modal-sheet">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:17px">Новый пост</h2><button type="button" class="secondary" id="closePostModalBtn">✕</button></div>
-    <textarea id="postInput" placeholder="Что нового? #тег, ссылки..."></textarea>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Новый пост</h2><button type="button" class="btn ghost sm" id="closePostModalBtn">✕</button></div>
+    <textarea id="postInput" placeholder="Что нового? Можно #теги и ссылки..."></textarea>
     <input type="text" id="pollInput" placeholder="Опрос: Вопрос|Да|Нет|Может быть" />
     <input type="file" id="imageInput" accept="image/*" multiple />
-    <div class="muted" id="compressionInfo" style="margin:-3px 0 7px"></div>
+    <div class="muted" id="compressionInfo" style="margin:-4px 0 8px"></div>
     <div class="preview-strip" id="previewStrip"></div>
-    <div class="row"><button id="publishBtn">Опубликовать</button><button type="button" class="secondary" id="clearImgBtn" style="display:none">Очистить</button></div>
+    <div class="row"><button type="button" class="btn" id="publishBtn">Опубликовать</button><button type="button" class="btn secondary" id="clearImgBtn" style="display:none">Очистить</button></div>
   </div></div>
 
   <div class="modal-backdrop" id="editPostModal"><div class="modal-sheet">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:17px">Редактировать пост</h2><button type="button" class="secondary" id="closeEditPostModalBtn">✕</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Редактировать пост</h2><button type="button" class="btn ghost sm" id="closeEditPostModalBtn">✕</button></div>
     <textarea id="editPostInput"></textarea>
-    <label class="row" style="margin-bottom:10px;font-size:13px"><input type="checkbox" id="removePostImgCheckbox" style="width:auto;margin:0" /><span>Удалить фото</span></label>
-    <button id="saveEditPostBtn">Сохранить</button>
+    <label class="row" style="margin-bottom:12px;font-size:13px"><input type="checkbox" id="removePostImgCheckbox" style="width:auto;margin:0" /><span>Удалить фото</span></label>
+    <button type="button" class="btn" id="saveEditPostBtn">Сохранить</button>
+  </div></div>
+
+  <div class="modal-backdrop" id="editProfileModal"><div class="modal-sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Редактировать профиль</h2><button type="button" class="btn ghost sm" id="closeEditProfileModalBtn">✕</button></div>
+    <input type="text" id="editNameInput" placeholder="Имя" />
+    <textarea id="editBioInput" placeholder="О себе..." style="min-height:68px"></textarea>
+    <input type="file" id="avatarInput" accept="image/*" />
+    <button type="button" class="btn" id="saveProfileBtn">Сохранить</button>
   </div></div>
 
   <div class="modal-backdrop" id="createChatModal"><div class="modal-sheet">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:17px">Новый чат</h2><button type="button" class="secondary" id="closeCreateChatModalBtn">✕</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Новый чат</h2><button type="button" class="btn ghost sm" id="closeCreateChatModalBtn">✕</button></div>
     <input type="text" id="chatUsersInput" placeholder="Никнеймы через запятую" />
-    <input type="text" id="chatTitleInput" placeholder="Название беседы (опционально)" />
-    <button id="createChatBtn">Создать</button>
+    <input type="text" id="chatTitleInput" placeholder="Название группы (если > 1 участника)" />
+    <button type="button" class="btn" id="createChatBtn">Создать чат</button>
   </div></div>
 
   <div class="modal-backdrop" id="followListModal"><div class="modal-sheet">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="followListTitle" style="margin:0;font-size:17px">Список</h2><button type="button" class="secondary" id="closeFollowListModalBtn">✕</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="followListTitle">Список</h2><button type="button" class="btn ghost sm" id="closeFollowListModalBtn">✕</button></div>
     <div id="followListBody"></div>
   </div></div>
 
-  <nav class="bottom-nav" id="bottomNav">
-    <button type="button" class="nav-btn active-feed" id="navFeedBtn"><svg class="ico"><use href="#ico-spark"/></svg><span>Лента</span></button>
-    <button type="button" class="nav-btn" id="navChatsBtn"><span class="nav-dot" id="navChatBadge" style="display:none">0</span><svg class="ico"><use href="#ico-chat"/></svg><span>Чаты</span></button>
-    <button type="button" class="nav-create" id="navCreateBtn"><svg class="ico lg"><use href="#ico-plus"/></svg></button>
-    <button type="button" class="nav-btn" id="navActivityBtn"><span class="nav-dot" id="navActivityBadge" style="display:none">0</span><svg class="ico"><use href="#ico-bell"/></svg><span>Актив</span></button>
-    <button type="button" class="nav-btn" id="navProfileBtn"><span class="nav-avatar" id="navProfileAvatar">К</span><span>Профиль</span></button>
-  </nav>
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-top">
+      <div class="row"><button type="button" class="btn secondary sm" id="lightboxZoomBtn">Зум</button><a id="lightboxDownloadLink" download="krug-photo.webp" style="text-decoration:none"><button type="button" class="btn secondary sm">Сохранить</button></a></div>
+      <button type="button" class="btn secondary sm" id="closeLightboxBtn">✕</button>
+    </div>
+    <div class="lightbox-stage"><img id="lightboxImg" alt="" /></div>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://yxyxlfsvnxumuvdgmnfq.supabase.co";
     const SUPABASE_KEY = "sb_publishable_NFfNPRi_kSbj-2qnt1yNew_jDOB0uo_";
     const MEDIA_BUCKET = "media";
-    const TABS = ["feed", "chats", "activity", "profile"];
     const REACTIONS = ["👍", "❤️", "😂", "🔥"];
     const PAGE_SIZE = 15;
 
@@ -454,20 +848,31 @@
     let savedPosts = new Set(JSON.parse(localStorage.getItem("krug_saved_posts") || "[]"));
     let pollVotes = JSON.parse(localStorage.getItem("krug_poll_votes") || "{}");
     let pinnedMsgs = JSON.parse(localStorage.getItem("krug_pinned_msgs") || "{}");
-    let feedFilter = "all", myTab = "posts", activeTag = null, activeTab = "feed", feedLimit = PAGE_SIZE;
+    let feedFilter = "all", chatFilter = "all", myTab = "posts", activeTag = null, activeTab = "feed", feedLimit = PAGE_SIZE;
     let preparedPostBlobs = [], previewUrls = [];
     let activeChatId = null, messagesChannel = null, feedChannel = null, presenceChannel = null, chatMembersReadMap = {};
     let onlineUserIds = new Set(), profilesCache = {}, allPostsCache = [], allChatsCache = [], membershipsMap = {};
     let openCommentPostIds = new Set(), openMenuPostId = null, editingPostId = null;
-    let infoExpanded = true, replyTarget = null, typingTimeout = null, lastActionAt = 0, lastRetryFn = null;
+    let replyTarget = null, typingTimeout = null, lastActionAt = 0, lastRetryFn = null;
     let mediaRecorder = null, voiceChunks = [], voiceSec = 0, voiceTimerId = null, voiceMode = null, voicePaused = false;
-    let lastSeenActivityAt = localStorage.getItem("krug_seen_activity") || "1970-01-01T00:00:00Z";
     let msgReactions = JSON.parse(localStorage.getItem("krug_msg_reactions") || "{}");
     let feedReloadTimer = null, activityBadgeTimer = null, profileDirty = true;
 
     const $ = (id) => document.getElementById(id);
     const statusBox = $("statusBox"), feedEl = $("feed"), chatListEl = $("chatList"), activityListEl = $("activityList");
     const msgListEl = $("msgList"), msgInput = $("msgInput"), sendMsgBtn = $("sendMsgBtn");
+
+    /* Theme */
+    function applyTheme(t) {
+      const theme = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("krug_theme", theme);
+      $("themeLabel").textContent = theme === "light" ? "Светлая" : "Тёмная";
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = theme === "light" ? "#FFFFFF" : "#101514";
+    }
+    applyTheme(localStorage.getItem("krug_theme") || "dark");
+    $("toggleThemeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
 
     function debounce(fn, delay, slot) {
       return () => {
@@ -486,7 +891,7 @@
       if (!statusBox) return;
       let textEl = $("statusText");
       if (!textEl) {
-        statusBox.innerHTML = '<span id="statusText"></span><button type="button" class="secondary" id="retryStatusBtn" style="display:none;padding:3px 10px;font-size:12px">Повторить</button>';
+        statusBox.innerHTML = '<span id="statusText"></span><button type="button" class="btn secondary sm" id="retryStatusBtn" style="display:none">Повторить</button>';
         textEl = $("statusText");
         bindRetryBtn();
       }
@@ -494,7 +899,8 @@
       statusBox.className = isError ? "status open err" : "status open";
       lastRetryFn = retryFn;
       const retryBtn = $("retryStatusBtn");
-      if (retryBtn) retryBtn.style.display = retryFn ? "inline-block" : "none";
+      if (retryBtn) retryBtn.style.display = retryFn ? "inline-flex" : "none";
+      if (!isError) setTimeout(() => { if (statusBox.textContent.includes(msg)) statusBox.className = "status"; }, 3200);
     }
 
     const escapeHtml = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -502,14 +908,15 @@
     const extractUrl = (text) => (String(text || "").match(/https?:\/\/[^\s]+/) || [])[0] || null;
     function formatPostText(text) {
       return escapeHtml(text)
-        .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#c4b5fd">$1</a>')
+        .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent)">$1</a>')
         .replace(/(^|\s)#([a-zA-Zа-яА-Я0-9_]+)/g, '$1<span class="tag-link" onclick="filterByTag(\'$2\')">#$2</span>');
     }
+
     function playPing(isMention = false) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const o = ctx.createOscillator(); const g = ctx.createGain();
-        o.frequency.value = isMention ? 880 : 620; g.gain.value = 0.04;
+        o.frequency.value = isMention ? 880 : 620; g.gain.value = 0.035;
         o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12);
         if (navigator.vibrate) navigator.vibrate(isMention ? [40, 30, 40] : 25);
       } catch (_) {}
@@ -524,22 +931,111 @@
       }
     }
 
-    function setAvatarEl(el, p, fallback) { if (!el) return; el.innerHTML = p?.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />` : initials(p?.username || fallback); }
-    function syncUserAvatars() { setAvatarEl($("headerAvatar"), currentProfile, "К"); setAvatarEl($("navProfileAvatar"), currentProfile, "К"); }
+    function setAvatarEl(el, p, fallback) {
+      if (!el) return;
+      el.innerHTML = p?.avatar_url
+        ? `<img src="${escapeHtml(p.avatar_url)}" alt="" />`
+        : initials(p?.full_name || p?.username || fallback);
+    }
 
-    window.filterByTag = (tag) => { activeTag = activeTag === tag ? null : tag; $("activeTagPill").textContent = `#${activeTag} ✕`; $("activeTagPill").style.display = activeTag ? "inline-flex" : "none"; renderFeed(); };
-    $("activeTagPill").onclick = () => { activeTag = null; $("activeTagPill").style.display = "none"; renderFeed(); };
+    function syncUserUI() {
+      setAvatarEl($("sideAvatar"), currentProfile, "К");
+      setAvatarEl($("composerAvatar"), currentProfile, "К");
+      if (currentUser && currentProfile) {
+        $("sideUserName").textContent = currentProfile.full_name?.trim() || currentProfile.username;
+        $("sideUserHandle").textContent = `@${currentProfile.username}`;
+        $("settingsEmail").textContent = currentUser.email || "—";
+      } else {
+        $("sideUserName").textContent = "Гость";
+        $("sideUserHandle").textContent = "Вход / Регистрация";
+      }
+    }
 
-    window.openLightbox = (src) => { if (!src) return; $("lightboxImg").classList.remove("zoomed"); $("lightboxImg").src = src; $("lightboxDownloadLink").href = src; $("lightbox").classList.add("open"); };
+    /* Navigation */
+    window.setTab = function(tab) {
+      if (!currentUser && tab !== "feed" && tab !== "auth") tab = "auth";
+      activeTab = tab;
+      ["auth", "feed", "chats", "search", "activity", "profile", "settings"].forEach(t => {
+        const el = $(t + "Section");
+        if (el) el.style.display = (t === tab) ? (t === "chats" ? "flex" : "block") : "none";
+      });
+      document.querySelectorAll(".side-btn[data-tab], .bnav-btn[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      if (tab === "chats" && currentUser) loadChats();
+      if (tab === "activity") {
+        $("sideActivityBadge").style.display = "none";
+        loadActivity();
+      }
+      if (tab === "profile" && profileDirty) updateProfileView();
+      if (tab === "search") setTimeout(() => $("globalSearchInput").focus(), 50);
+    };
+    document.querySelectorAll(".side-btn[data-tab], .bnav-btn[data-tab]").forEach(btn => {
+      btn.onclick = () => setTab(btn.dataset.tab);
+    });
+    $("mobActivityBtn").onclick = () => setTab("activity");
+    $("mobSettingsBtn").onclick = () => setTab("settings");
+
+    /* Tags & Lightbox */
+    window.filterByTag = (tag) => {
+      activeTag = activeTag === tag ? null : tag;
+      $("activeTagPill").textContent = `#${activeTag} ✕`;
+      $("activeTagRow").style.display = activeTag ? "flex" : "none";
+      renderFeed();
+    };
+    $("activeTagPill").onclick = () => { activeTag = null; $("activeTagRow").style.display = "none"; renderFeed(); };
+
+    window.openLightbox = (src) => {
+      if (!src) return;
+      $("lightboxImg").classList.remove("zoomed");
+      $("lightboxImg").src = src;
+      $("lightboxDownloadLink").href = src;
+      $("lightbox").classList.add("open");
+    };
     $("closeLightboxBtn").onclick = () => $("lightbox").classList.remove("open");
     $("lightboxZoomBtn").onclick = () => $("lightboxImg").classList.toggle("zoomed");
     $("lightboxImg").onclick = () => $("lightboxImg").classList.toggle("zoomed");
-    $("profileCover").onclick = () => { if (currentProfile?.avatar_url) openLightbox(currentProfile.avatar_url); };
+    $("profileAvatarBig").onclick = () => { if (currentProfile?.avatar_url) openLightbox(currentProfile.avatar_url); };
 
+    /* Modals */
+    const openPostModal = () => { if (!currentUser) return setTab("auth"); $("postModal").classList.add("open"); };
+    $("openNewPostBtn").onclick = openPostModal;
+    $("quickComposerCard").onclick = openPostModal;
+    $("closePostModalBtn").onclick = () => $("postModal").classList.remove("open");
+    $("closeEditPostModalBtn").onclick = () => { editingPostId = null; $("editPostModal").classList.remove("open"); };
+    $("openCreateChatBtn").onclick = () => { if (!currentUser) return setTab("auth"); $("createChatModal").classList.add("open"); };
+    $("closeCreateChatModalBtn").onclick = () => $("createChatModal").classList.remove("open");
+    $("closeFollowListModalBtn").onclick = () => $("followListModal").classList.remove("open");
+    $("openEditProfileBtn").onclick = () => {
+      if (!currentProfile) return;
+      $("editNameInput").value = currentProfile.full_name || "";
+      $("editBioInput").value = currentProfile.bio || "";
+      $("avatarInput").value = "";
+      $("editProfileModal").classList.add("open");
+    };
+    $("closeEditProfileModalBtn").onclick = () => $("editProfileModal").classList.remove("open");
+
+    document.addEventListener("click", (e) => {
+      if (openMenuPostId && !e.target.closest(".menu-wrap")) {
+        openMenuPostId = null;
+        document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open"));
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        $("lightbox").classList.remove("open");
+      }
+    });
+
+    /* Image Compression & Upload */
     async function compressImage(file, maxSide = 1440, quality = 0.82) {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
       let { width, height } = img;
-      if (width > maxSide || height > maxSide) { if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; } else { width = Math.round((width * maxSide) / height); height = maxSide; } }
+      if (width > maxSide || height > maxSide) {
+        if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; }
+        else { width = Math.round((width * maxSide) / height); height = maxSide; }
+      }
       const c = document.createElement("canvas"); c.width = width; c.height = height;
       c.getContext("2d").drawImage(img, 0, 0, width, height); URL.revokeObjectURL(img.src);
       return await new Promise(res => c.toBlob(b => {
@@ -547,110 +1043,6 @@
         c.toBlob(j => res({ blob: j || file, ext: "jpg" }), "image/jpeg", quality);
       }, "image/webp", quality));
     }
-
-    $("postInput").value = localStorage.getItem("krug_draft_post") || "";
-    $("postInput").addEventListener("input", () => localStorage.setItem("krug_draft_post", $("postInput").value));
-    msgInput.addEventListener("input", () => {
-      if (activeChatId) localStorage.setItem("krug_draft_msg_" + activeChatId, msgInput.value);
-      if (messagesChannel && currentUser) messagesChannel.send({ type: "broadcast", event: "typing", payload: { userId: currentUser.id, username: currentProfile?.username } });
-    });
-
-    document.querySelectorAll("#feedSection .seg-btn[data-f]").forEach(btn => {
-      btn.onclick = () => {
-        feedFilter = btn.dataset.f;
-        document.querySelectorAll("#feedSection .seg-btn[data-f]").forEach(b => b.classList.toggle("active", b === btn));
-        renderFeed();
-      };
-    });
-    $("myTabPostsBtn").onclick = () => { myTab = "posts"; $("myTabPostsBtn").classList.add("active"); $("myTabSavedBtn").classList.remove("active"); renderMyPostsStream(); };
-    $("myTabSavedBtn").onclick = () => { myTab = "saved"; $("myTabPostsBtn").classList.remove("active"); $("myTabSavedBtn").classList.add("active"); renderMyPostsStream(); };
-
-    new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting && activeTab === "feed" && allPostsCache.length > feedLimit) { feedLimit += PAGE_SIZE; requestAnimationFrame(renderFeed); }
-    }, { rootMargin: "260px" }).observe($("feedSentinel"));
-
-    document.addEventListener("click", (e) => {
-      if (openMenuPostId && !e.target.closest(".menu-wrap")) {
-        openMenuPostId = null;
-        document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open"));
-      }
-      if (!e.target.closest("#profileMenuBtn") && !e.target.closest("#profileMenu") && !e.target.closest("#quickMenuBtn")) $("profileMenu").classList.remove("open");
-    });
-
-    function openEditModal(focusFile = false) {
-      $("profileMenu").classList.remove("open"); if (!currentProfile) return;
-      $("editNameInput").value = currentProfile.full_name || ""; $("editBioInput").value = currentProfile.bio || ""; $("avatarInput").value = "";
-      $("editProfileModal").classList.add("open"); if (focusFile) setTimeout(() => $("avatarInput").click(), 80);
-    }
-    $("profileMenuBtn").onclick = (e) => { e.stopPropagation(); $("profileMenu").classList.toggle("open"); };
-    $("quickMenuBtn").onclick = () => openBlockedModal();
-    $("openEditProfileBtn").onclick = () => openEditModal(false);
-    $("openBlockedFromDotsBtn").onclick = () => openBlockedModal();
-    $("quickEditBtn").onclick = () => openEditModal(false);
-    $("quickPhotoBtn").onclick = () => openEditModal(true);
-    $("closeEditProfileModalBtn").onclick = () => $("editProfileModal").classList.remove("open");
-    $("toggleInfoBtn").onclick = () => { infoExpanded = !infoExpanded; $("infoBody").style.display = infoExpanded ? "block" : "none"; $("infoChevron").textContent = infoExpanded ? "⌄" : "›"; };
-
-    $("exportPostsBtn").onclick = () => {
-      const mine = allPostsCache.filter(p => p.author_id === currentUser?.id);
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(mine, null, 2)], { type: "application/json" })); a.download = "krug-posts.json"; a.click();
-      $("profileMenu").classList.remove("open"); showStatus("Экспортировано в JSON.");
-    };
-    $("clearCacheBtn").onclick = () => {
-      ["krug_draft_post","krug_msg_reactions","krug_poll_votes","krug_saved_posts"].forEach(k => localStorage.removeItem(k));
-      msgReactions = {}; pollVotes = {}; savedPosts = new Set(); $("profileMenu").classList.remove("open"); showStatus("Кэш сброшен.");
-    };
-
-    function setTab(tab) {
-      activeTab = tab;
-      $("feedSection").style.display = tab === "feed" ? "block" : "none";
-      $("chatsSection").style.display = tab === "chats" ? "block" : "none";
-      $("activitySection").style.display = tab === "activity" ? "block" : "none";
-      $("profileSection").style.display = tab === "profile" ? "block" : "none";
-      $("navFeedBtn").className = tab === "feed" ? "nav-btn active-feed" : "nav-btn";
-      $("navChatsBtn").className = tab === "chats" ? "nav-btn active-chats" : "nav-btn";
-      $("navActivityBtn").className = tab === "activity" ? "nav-btn active-activity" : "nav-btn";
-      $("navProfileBtn").className = tab === "profile" ? "nav-btn active-profile" : "nav-btn";
-      $("openCreateChatBtn").classList.toggle("visible", tab === "chats" && Boolean(currentUser));
-      if (tab === "feed") { $("headerBadge").textContent = "Лента"; $("headerBadge").className = "pill pill-feed"; }
-      else if (tab === "chats") { $("headerBadge").textContent = "Чаты"; $("headerBadge").className = "pill pill-chats"; if (currentUser) loadChats(); }
-      else if (tab === "activity") {
-        $("headerBadge").textContent = "Актив"; $("headerBadge").className = "pill pill-pin";
-        lastSeenActivityAt = new Date().toISOString(); localStorage.setItem("krug_seen_activity", lastSeenActivityAt); $("navActivityBadge").style.display = "none"; loadActivity();
-      } else { $("headerBadge").textContent = "Профиль"; $("headerBadge").className = "pill pill-group"; if (profileDirty) updateProfileView(); }
-    }
-
-    let sx = 0, sy = 0;
-    $("swipeWrap").addEventListener("touchstart", (e) => { if (!currentUser || $("chatRoom").classList.contains("open") || $("lightbox").classList.contains("open")) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    $("swipeWrap").addEventListener("touchend", (e) => {
-      if (!currentUser || $("chatRoom").classList.contains("open") || $("lightbox").classList.contains("open")) return;
-      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) { const i = TABS.indexOf(activeTab); if (dx < 0 && i < 3) setTab(TABS[i+1]); if (dx > 0 && i > 0) setTab(TABS[i-1]); }
-    }, { passive: true });
-    let csx = 0, csy = 0;
-    $("chatRoom").addEventListener("touchstart", (e) => { csx = e.touches[0].clientX; csy = e.touches[0].clientY; }, { passive: true });
-    $("chatRoom").addEventListener("touchend", (e) => { if (e.changedTouches[0].clientX - csx > 105 && Math.abs(e.changedTouches[0].clientX - csx) > Math.abs(e.changedTouches[0].clientY - csy) * 1.8) $("backFromChatBtn").click(); }, { passive: true });
-
-    $("navFeedBtn").onclick = () => setTab("feed"); $("navChatsBtn").onclick = () => setTab("chats"); $("navActivityBtn").onclick = () => setTab("activity"); $("navProfileBtn").onclick = () => setTab("profile");
-    $("navCreateBtn").onclick = () => { if (!currentUser) return showStatus("Войдите в аккаунт.", true); $("postModal").classList.add("open"); };
-    $("closePostModalBtn").onclick = () => $("postModal").classList.remove("open");
-    $("closeEditPostModalBtn").onclick = () => { editingPostId = null; $("editPostModal").classList.remove("open"); };
-    $("openCreateChatBtn").onclick = () => { if (!currentUser) return showStatus("Войдите в аккаунт.", true); $("createChatModal").classList.add("open"); };
-    $("closeCreateChatModalBtn").onclick = () => $("createChatModal").classList.remove("open");
-    $("closeFollowListModalBtn").onclick = () => $("followListModal").classList.remove("open");
-
-    $("searchToggleBtn").onclick = () => { const o = !$("searchDrawer").classList.contains("open"); $("searchDrawer").classList.toggle("open", o); $("searchToggleBtn").classList.toggle("active", o); if (o) $("globalSearchInput").focus(); };
-    $("closeSearchBtn").onclick = () => { $("searchDrawer").classList.remove("open"); $("searchToggleBtn").classList.remove("active"); $("searchResults").classList.remove("open"); };
-    $("globalSearchInput").oninput = () => {
-      const q = $("globalSearchInput").value.trim().toLowerCase(); if (!q) return $("searchResults").classList.remove("open");
-      const users = Object.values(profilesCache).filter(u => !blockedUsers.has(u.id) && (u.username || "").toLowerCase().includes(q.replace(/^@/, "")) && (!currentUser || u.id !== currentUser.id)).slice(0, 4);
-      const posts = allPostsCache.filter(p => !blockedUsers.has(p.author_id) && (p.content || "").toLowerCase().includes(q)).slice(0, 4);
-      $("searchResults").innerHTML =
-        users.map(u => `<div class="chat-item" onclick="openDirectChat('${u.id}');$('searchDrawer').classList.remove('open')"><div class="avatar sm">${initials(u.username)}</div><div class="chat-meta"><strong>@${escapeHtml(u.username)}</strong><div class="chat-preview">${onlineUserIds.has(u.id) ? "● онлайн" : "ЛС"}</div></div></div>`).join("") +
-        posts.map(p => `<div class="chat-item" onclick="jumpToPost('${p.id}');$('searchDrawer').classList.remove('open')"><div class="chat-meta"><strong>@${escapeHtml(profilesCache[p.author_id]?.username || "user")}</strong><div class="chat-preview">${escapeHtml(p.content || "Фото")}</div></div></div>`).join("") || `<div class="stream-block muted">Пусто</div>`;
-      $("searchResults").classList.add("open");
-    };
-    window.jumpToPost = (id) => { setTab("feed"); setTimeout(() => { const el = $("post-" + id); if (!el) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("highlight"); setTimeout(() => el.classList.remove("highlight"), 1600); }, 60); };
 
     function resetImageComposer() {
       $("imageInput").value = ""; $("pollInput").value = ""; preparedPostBlobs = []; $("compressionInfo").textContent = "";
@@ -661,7 +1053,8 @@
       if (!files.length) return resetImageComposer();
       let rawSum = 0, compSum = 0; preparedPostBlobs = []; previewUrls.forEach(u => URL.revokeObjectURL(u)); previewUrls = [];
       for (const f of files) { rawSum += f.size; const comp = await compressImage(f); compSum += comp.blob.size; preparedPostBlobs.push(comp); previewUrls.push(URL.createObjectURL(comp.blob)); }
-      $("previewStrip").innerHTML = previewUrls.map(u => `<img src="${u}" alt="" />`).join(""); $("clearImgBtn").style.display = "inline-block";
+      $("previewStrip").innerHTML = previewUrls.map(u => `<img src="${u}" alt="" />`).join("");
+      $("clearImgBtn").style.display = "inline-flex";
       $("compressionInfo").textContent = `${files.length} фото · ${(rawSum/1024).toFixed(0)}→${(compSum/1024).toFixed(0)} КБ`;
     };
     $("clearImgBtn").onclick = resetImageComposer;
@@ -673,6 +1066,7 @@
       return sb.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
     }
 
+    /* Profiles & Auth */
     async function ensureProfile(user, preferred) {
       const { data: ex } = await sb.from("profiles").select("id,username,full_name,avatar_url,bio").eq("id", user.id).maybeSingle();
       if (ex) { profilesCache[ex.id] = ex; return ex; }
@@ -688,6 +1082,7 @@
       }
     }
 
+    /* Posts */
     function parsePostImages(imageUrl) {
       if (!imageUrl) return [];
       if (imageUrl.startsWith("[")) { try { return JSON.parse(imageUrl); } catch (_) {} }
@@ -702,11 +1097,17 @@
       return { body: lines.join("\n").trim(), poll: parts.length >= 3 ? { q: parts[0], opts: parts.slice(1, 5) } : null };
     }
     window.votePoll = (postId, idx) => { pollVotes[postId] = idx; localStorage.setItem("krug_poll_votes", JSON.stringify(pollVotes)); renderFeed(); if (activeTab === "profile") renderMyPostsStream(); };
-    window.toggleSavePost = (id) => { savedPosts.has(id) ? savedPosts.delete(id) : savedPosts.add(id); localStorage.setItem("krug_saved_posts", JSON.stringify([...savedPosts])); openMenuPostId = null; renderFeed(); if (activeTab === "profile") renderMyPostsStream(); showStatus(savedPosts.has(id) ? "В избранном." : "Убрано из избранного."); };
+    window.toggleSavePost = (id) => {
+      savedPosts.has(id) ? savedPosts.delete(id) : savedPosts.add(id);
+      localStorage.setItem("krug_saved_posts", JSON.stringify([...savedPosts]));
+      openMenuPostId = null; renderFeed(); if (activeTab === "profile") renderMyPostsStream();
+      showStatus(savedPosts.has(id) ? "Сохранено в избранное." : "Убрано из избранного.");
+    };
 
     function postCardHtml(p, prefix = "post-") {
       const author = profilesCache[p.author_id];
-      const authorName = author ? `@${author.username}` : p.author_id.slice(0,8);
+      const authorName = author?.full_name?.trim() || (author ? `@${author.username}` : p.author_id.slice(0,8));
+      const authorHandle = author ? `@${author.username}` : "";
       const likes = p._likes || [], liked = currentUser && likes.includes(currentUser.id);
       const isMine = currentUser && currentUser.id === p.author_id;
       const isPinned = pinnedPostId === p.id, isSaved = savedPosts.has(p.id);
@@ -716,16 +1117,19 @@
       const comments = p._comments || [], cOpen = openCommentPostIds.has(p.id), mOpen = openMenuPostId === p.id;
       const myVote = pollVotes[p.id];
       return `
-        <article class="post-stream" id="${prefix}${escapeHtml(p.id)}">
+        <article class="post-card" id="${prefix}${escapeHtml(p.id)}">
           <div class="post-head">
             <div class="post-author" onclick="openAuthorQuick('${p.author_id}')">
-              <div class="avatar sm">${author?.avatar_url ? `<img src="${escapeHtml(author.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover" />` : initials(authorName)}</div>
-              <div><strong>${escapeHtml(authorName)}</strong> ${isPinned ? '<span class="pill pill-pin">📌</span>' : ''}<div class="muted">${new Date(p.created_at).toLocaleString("ru-RU")}${p.edited_at ? " · (ред.)" : ""}</div></div>
+              <div class="avatar sm">${author?.avatar_url ? `<img src="${escapeHtml(author.avatar_url)}" alt="" />` : initials(authorName)}</div>
+              <div>
+                <strong>${escapeHtml(authorName)} ${isPinned ? '<span class="pill accent">Закреп</span>' : ''}</strong>
+                <div class="subtle">${escapeHtml(authorHandle)} · ${new Date(p.created_at).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${p.edited_at ? " · ред." : ""}</div>
+              </div>
             </div>
-            <div class="row">
-              ${currentUser && !isMine ? `<button type="button" class="mini-pill-btn" onclick="openDirectChat('${p.author_id}')"><svg class="ico sm"><use href="#ico-mail"/></svg></button><button type="button" class="mini-pill-btn" onclick="toggleFollow('${p.author_id}')">${myFollowing.has(p.author_id) ? "✓" : "+"}</button>` : ""}
+            <div class="row" style="gap:4px">
+              ${currentUser && !isMine ? `<button type="button" class="btn secondary sm" onclick="toggleFollow('${p.author_id}')">${myFollowing.has(p.author_id) ? "Читаете" : "Подписаться"}</button>` : ""}
               <div class="menu-wrap">
-                <button type="button" class="dots-btn" onclick="togglePostMenu('${p.id}',event)"><svg class="ico"><use href="#ico-dots"/></svg></button>
+                <button type="button" class="dots-btn" onclick="togglePostMenu('${p.id}',event)" aria-label="Меню"><svg class="ico sm"><use href="#ico-dots"/></svg></button>
                 <div class="post-menu ${mOpen ? "open" : ""}">
                   <button type="button" onclick="toggleSavePost('${p.id}')">${isSaved ? "Убрать из избранного" : "В избранное"}</button>
                   <button type="button" onclick="copyPostLink('${p.id}')">Копировать ссылку</button>
@@ -739,66 +1143,118 @@
           ${poll ? `<div class="poll-box"><strong style="font-size:13.5px">${escapeHtml(poll.q)}</strong>${poll.opts.map((o,i) => `<button type="button" class="poll-opt ${myVote===i?"voted":""}" onclick="votePoll('${p.id}',${i})">${escapeHtml(o)} ${myVote===i?"· ✓":""}</button>`).join("")}</div>` : ""}
           ${imgs.length ? `<div class="media-grid g${Math.min(imgs.length,4)}">${imgs.map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy" decoding="async" onclick="openLightbox('${escapeHtml(u)}')" onerror="this.remove()" />`).join("")}</div>` : ""}
           <div class="post-actions">
-            <button type="button" class="action-icon-btn ${liked ? "liked" : ""}" onclick="toggleLike('${p.id}')"><svg class="ico sm"><use href="#ico-heart"/></svg><span>${likes.length}</span></button>
-            <button type="button" class="action-icon-btn ${cOpen ? "open" : ""}" onclick="toggleCommentBox('${p.id}')"><svg class="ico sm"><use href="#ico-chat"/></svg><span>${comments.length}</span></button>
+            <button type="button" class="act-btn ${liked ? "liked" : ""}" onclick="toggleLike('${p.id}')"><svg class="ico sm"><use href="#ico-heart"/></svg><span>${likes.length}</span></button>
+            <button type="button" class="act-btn" onclick="toggleCommentBox('${p.id}')"><svg class="ico sm"><use href="#ico-chat"/></svg><span>${comments.length}</span></button>
+            <button type="button" class="act-btn ${isSaved ? "liked" : ""}" onclick="toggleSavePost('${p.id}')" style="margin-left:auto" aria-label="Сохранить"><svg class="ico sm"><use href="#ico-bookmark"/></svg></button>
           </div>
           <div class="comments ${cOpen ? "open" : ""}">
-            ${comments.map(c => `<div class="comment"><span><strong>@${escapeHtml(profilesCache[c.author_id]?.username || c.author_id.slice(0,6))}:</strong> ${escapeHtml(c.content)}</span>${currentUser && c.author_id === currentUser.id ? `<button type="button" style="background:none;color:var(--muted);padding:0" onclick="deleteComment('${c.id}','${p.id}')">✕</button>` : ""}</div>`).join("")}
+            ${comments.map(c => `<div class="comment"><span><strong>@${escapeHtml(profilesCache[c.author_id]?.username || c.author_id.slice(0,6))}:</strong> ${escapeHtml(c.content)}</span>${currentUser && c.author_id === currentUser.id ? `<button type="button" class="btn ghost sm" style="min-height:24px;padding:0 6px" onclick="deleteComment('${c.id}','${p.id}')">✕</button>` : ""}</div>`).join("")}
             <div class="comment-form">
-              <input type="text" id="c-${prefix}${p.id}" placeholder="Комментарий..." style="margin:0;flex:1" />
-              <button type="button" class="secondary" style="padding:7px 12px" onclick="addComment('${p.id}','${prefix}')"><svg class="ico sm"><use href="#ico-send"/></svg></button>
+              <input type="text" id="c-${prefix}${p.id}" placeholder="Написать комментарий..." style="margin:0;flex:1" />
+              <button type="button" class="icon-btn" onclick="addComment('${p.id}','${prefix}')"><svg class="ico sm"><use href="#ico-send"/></svg></button>
             </div>
           </div>
         </article>`;
     }
 
+    document.querySelectorAll("#feedSection .tab-btn[data-f]").forEach(btn => {
+      btn.onclick = () => {
+        feedFilter = btn.dataset.f;
+        document.querySelectorAll("#feedSection .tab-btn[data-f]").forEach(b => b.classList.toggle("active", b === btn));
+        renderFeed();
+      };
+    });
+    $("myTabPostsBtn").onclick = () => { myTab = "posts"; $("myTabPostsBtn").classList.add("active"); $("myTabSavedBtn").classList.remove("active"); renderMyPostsStream(); };
+    $("myTabSavedBtn").onclick = () => { myTab = "saved"; $("myTabSavedBtn").classList.add("active"); $("myTabPostsBtn").classList.remove("active"); renderMyPostsStream(); };
+
+    new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && activeTab === "feed" && allPostsCache.length > feedLimit) { feedLimit += PAGE_SIZE; requestAnimationFrame(renderFeed); }
+    }, { rootMargin: "260px" }).observe($("feedSentinel"));
+
+    /* Search */
+    $("globalSearchInput").oninput = () => {
+      const q = $("globalSearchInput").value.trim().toLowerCase();
+      if (!q) { $("searchResults").innerHTML = `<div class="muted" style="padding:12px 0">Начни вводить @ник или слово из поста.</div>`; return; }
+      const users = Object.values(profilesCache).filter(u => !blockedUsers.has(u.id) && (u.username || "").toLowerCase().includes(q.replace(/^@/, "")) && (!currentUser || u.id !== currentUser.id)).slice(0, 6);
+      const posts = allPostsCache.filter(p => !blockedUsers.has(p.author_id) && (p.content || "").toLowerCase().includes(q)).slice(0, 6);
+      $("searchResults").innerHTML =
+        users.map(u => `<div class="chat-item" onclick="openDirectChat('${u.id}')"><div class="avatar sm">${initials(u.username)}</div><div class="chat-meta"><strong>@${escapeHtml(u.username)}</strong><div class="chat-preview">${onlineUserIds.has(u.id) ? "В сети" : "Написать сообщение"}</div></div></div>`).join("") +
+        posts.map(p => `<div class="chat-item" onclick="jumpToPost('${p.id}')"><div class="chat-meta"><strong>@${escapeHtml(profilesCache[p.author_id]?.username || "user")}</strong><div class="chat-preview">${escapeHtml(p.content || "Фото")}</div></div></div>`).join("") ||
+        `<div class="muted" style="padding:12px 0">Ничего не найдено.</div>`;
+    };
+    window.jumpToPost = (id) => {
+      setTab("feed");
+      setTimeout(() => {
+        const el = $("post-" + id);
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("highlight");
+        setTimeout(() => el.classList.remove("highlight"), 1600);
+      }, 60);
+    };
+
+    /* Quick Author / Block / Report */
     window.openAuthorQuick = async (uid) => {
       if (!currentUser || uid === currentUser.id) return setTab("profile");
       await fetchProfilesMap([uid]); const u = profilesCache[uid];
-      $("followListTitle").textContent = `@${u?.username || uid.slice(0,6)} · ${onlineUserIds.has(uid) ? "онлайн" : "офлайн"}`;
-      $("followListBody").innerHTML = `<div class="muted" style="margin-bottom:10px">${escapeHtml(u?.bio || "Нет описания")}</div><div class="row"><button onclick="openDirectChat('${uid}');$('followListModal').classList.remove('open')">Написать</button><button class="secondary" onclick="toggleFollow('${uid}');$('followListModal').classList.remove('open')">${myFollowing.has(uid) ? "Отписаться" : "Подписаться"}</button></div>`;
+      $("followListTitle").textContent = `@${u?.username || uid.slice(0,6)}`;
+      $("followListBody").innerHTML = `
+        <div class="muted" style="margin-bottom:12px">${onlineUserIds.has(uid) ? "● В сети" : "Не в сети"} · ${escapeHtml(u?.bio || "Нет описания")}</div>
+        <div class="row">
+          <button type="button" class="btn" onclick="openDirectChat('${uid}');$('followListModal').classList.remove('open')">Написать</button>
+          <button type="button" class="btn secondary" onclick="toggleFollow('${uid}');$('followListModal').classList.remove('open')">${myFollowing.has(uid) ? "Отписаться" : "Подписаться"}</button>
+        </div>`;
       $("followListModal").classList.add("open");
     };
     window.togglePinPost = (id) => { pinnedPostId = pinnedPostId === id ? null : id; localStorage.setItem("krug_pinned_post", pinnedPostId || ""); openMenuPostId = null; renderFeed(); if (activeTab === "profile") renderMyPostsStream(); };
     window.blockUser = async (uid) => {
       blockedUsers.add(uid); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers])); openMenuPostId = null; renderFeed(); renderChatsList(); showStatus("Пользователь скрыт.");
-      await safeQuery(sb.from("blocks").insert({ blocker_id: currentUser.id, blocked_id: uid }));
+      if (currentUser) await safeQuery(sb.from("blocks").insert({ blocker_id: currentUser.id, blocked_id: uid }));
     };
     window.reportItem = async (type, id) => {
       openMenuPostId = null; showStatus(`Жалоба на ${type} отправлена.`);
       if (currentUser) await safeQuery(sb.from("reports").insert({ reporter_id: currentUser.id, target_type: type, target_id: id }));
     };
-    function openBlockedModal() {
-      $("profileMenu").classList.remove("open"); $("followListTitle").textContent = "Чёрный список";
+    $("openBlockedBtn").onclick = () => {
+      $("followListTitle").textContent = "Чёрный список";
       const ids = [...blockedUsers];
-      $("followListBody").innerHTML = ids.length ? ids.map(id => `<div class="chat-item" style="justify-content:space-between"><span>@${escapeHtml(profilesCache[id]?.username || id.slice(0,8))}</span><button class="secondary" onclick="unblockUser('${id}')">Разблокировать</button></div>`).join("") : `<div class="muted">Пусто</div>`;
+      $("followListBody").innerHTML = ids.length ? ids.map(id => `<div class="chat-item" style="justify-content:space-between"><span>@${escapeHtml(profilesCache[id]?.username || id.slice(0,8))}</span><button type="button" class="btn secondary sm" onclick="unblockUser('${id}')">Убрать</button></div>`).join("") : `<div class="muted">Список пуст.</div>`;
       $("followListModal").classList.add("open");
-    }
+    };
     window.unblockUser = async (id) => {
-      blockedUsers.delete(id); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers])); openBlockedModal(); renderFeed();
+      blockedUsers.delete(id); localStorage.setItem("krug_blocked", JSON.stringify([...blockedUsers]));
+      $("openBlockedBtn").click(); renderFeed();
       if (currentUser) await safeQuery(sb.from("blocks").delete().eq("blocker_id", currentUser.id).eq("blocked_id", id));
     };
 
+    $("exportPostsBtn").onclick = () => {
+      const mine = allPostsCache.filter(p => p.author_id === currentUser?.id);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(mine, null, 2)], { type: "application/json" })); a.download = "krug-posts.json"; a.click();
+      showStatus("Экспортировано в JSON.");
+    };
+    $("clearCacheBtn").onclick = () => {
+      ["krug_draft_post","krug_msg_reactions","krug_poll_votes","krug_saved_posts"].forEach(k => localStorage.removeItem(k));
+      msgReactions = {}; pollVotes = {}; savedPosts = new Set(); showStatus("Кэш сброшен.");
+    };
+
+    /* Profile Rendering */
     function renderMyPostsStream() {
       if (!currentUser) return;
       const list = myTab === "saved"
         ? allPostsCache.filter(p => savedPosts.has(p.id))
         : allPostsCache.filter(p => p.author_id === currentUser.id).sort((a,b) => Number(b.id === pinnedPostId) - Number(a.id === pinnedPostId));
-      const statEl = $("profilePostsStat");
-      if (statEl && myTab === "posts") statEl.textContent = `Постов: ${list.length}`;
-      $("myPostsStream").innerHTML = list.length ? list.map(p => postCardHtml(p, "my-post-")).join("") : `<div class="stream-block muted">Пусто.</div>`;
+      $("myPostsStream").innerHTML = list.length ? list.map(p => postCardHtml(p, "my-post-")).join("") : `<div class="muted" style="padding:16px 0">Пока пусто.</div>`;
     }
     function updateProfileView() {
       if (!currentUser || !currentProfile) return;
-      $("profileCover").innerHTML = currentProfile.avatar_url ? `<img src="${escapeHtml(currentProfile.avatar_url)}" alt="" />` : initials(currentProfile.full_name || currentProfile.username);
+      setAvatarEl($("profileAvatarBig"), currentProfile, "К");
       $("profileDisplayName").textContent = currentProfile.full_name?.trim() || `@${currentProfile.username}`;
       $("profileHandleLine").textContent = `@${currentProfile.username}`;
+      $("profileBioText").textContent = currentProfile.bio || "";
       const mine = allPostsCache.filter(p => p.author_id === currentUser.id);
-      $("profilePostsStat").textContent = `Постов: ${mine.length}`;
-      $("openFollowingModalBtn").textContent = `Подписок: ${myFollowing.size}`;
-      $("openFollowersModalBtn").textContent = `Подписчиков: ${followersIds.length}`;
-      $("profileBioShort").textContent = (currentProfile.bio || "").slice(0, 28);
-      $("infoId").textContent = currentUser.id; $("infoEmail").textContent = currentUser.email || "—"; $("infoBio").textContent = currentProfile.bio || "Не указано"; $("infoUsername").textContent = `@${currentProfile.username}`;
+      $("profilePostsStat").innerHTML = `${mine.length} <span>постов</span>`;
+      $("openFollowingModalBtn").innerHTML = `${myFollowing.size} <span>подписок</span>`;
+      $("openFollowersModalBtn").innerHTML = `${followersIds.length} <span>подписчиков</span>`;
       profileDirty = false;
       renderMyPostsStream();
     }
@@ -807,10 +1263,11 @@
       const ids = type === "following" ? [...myFollowing] : followersIds;
       $("followListTitle").textContent = type === "following" ? "Подписки" : "Подписчики";
       await fetchProfilesMap(ids);
-      $("followListBody").innerHTML = ids.length ? ids.map(id => `<div class="chat-item" style="justify-content:space-between"><div class="row" onclick="$('followListModal').classList.remove('open');openDirectChat('${id}')"><div class="avatar sm">${initials(profilesCache[id]?.username)}</div><strong>@${escapeHtml(profilesCache[id]?.username || id.slice(0,6))}</strong> ${onlineUserIds.has(id)?'<span class="pill pill-feed">●</span>':""}</div>${type === "following" ? `<button class="secondary" onclick="toggleFollow('${id}');openFollowModal('following')">Отписаться</button>` : ""}</div>`).join("") : `<div class="muted">Пусто</div>`;
+      $("followListBody").innerHTML = ids.length ? ids.map(id => `<div class="chat-item" style="justify-content:space-between"><div class="row" onclick="$('followListModal').classList.remove('open');openDirectChat('${id}')"><div class="avatar sm">${initials(profilesCache[id]?.username)}</div><strong>@${escapeHtml(profilesCache[id]?.username || id.slice(0,6))}</strong></div>${type === "following" ? `<button type="button" class="btn secondary sm" onclick="toggleFollow('${id}');openFollowModal('following')">Отписаться</button>` : ""}</div>`).join("") : `<div class="muted">Пусто.</div>`;
       $("followListModal").classList.add("open");
     }
-    $("openFollowingModalBtn").onclick = () => openFollowModal("following"); $("openFollowersModalBtn").onclick = () => openFollowModal("followers");
+    $("openFollowingModalBtn").onclick = () => openFollowModal("following");
+    $("openFollowersModalBtn").onclick = () => openFollowModal("followers");
 
     $("saveProfileBtn").onclick = async () => {
       if (!currentUser) return;
@@ -820,17 +1277,18 @@
         if (f) { const comp = await compressImage(f, 900, 0.85); avatar_url = await uploadMediaFile(comp.blob, "avatars", comp.ext); }
         const { data, error } = await sb.from("profiles").update({ full_name, bio, avatar_url }).eq("id", currentUser.id).select().single();
         if (error) throw error;
-        currentProfile = data; profilesCache[data.id] = data; $("editProfileModal").classList.remove("open"); syncUserAvatars(); profileDirty = true; updateProfileView(); showStatus("Сохранено.");
+        currentProfile = data; profilesCache[data.id] = data; $("editProfileModal").classList.remove("open");
+        syncUserUI(); profileDirty = true; updateProfileView(); showStatus("Профиль обновлён.");
       } catch (e) { showStatus(e.message, true, () => $("saveProfileBtn").click()); }
     };
 
+    /* Realtime */
     async function subscribePresence() {
       if (!currentUser || presenceChannel) return;
       presenceChannel = sb.channel("krug-online", { config: { presence: { key: currentUser.id } } })
         .on("presence", { event: "sync" }, () => { onlineUserIds = new Set(Object.keys(presenceChannel.presenceState())); if (activeTab === "chats") renderChatsList(); })
         .subscribe(async (s) => { if (s === "SUBSCRIBED") await presenceChannel.track({ at: Date.now() }); });
     }
-
     const debouncedLoadFeed = debounce(loadFeed, 320, "feed");
     const debouncedActivityBadge = debounce(refreshActivityBadge, 450, "badge");
 
@@ -857,16 +1315,16 @@
       }
       const f = await safeQuery(sb.from("follows").select("follower_id").eq("following_id", currentUser.id));
       n += f.data?.length || 0;
-      $("navActivityBadge").textContent = String(n);
-      $("navActivityBadge").style.display = (n > 0 && activeTab !== "activity") ? "inline-block" : "none";
+      const el = $("sideActivityBadge");
+      el.textContent = String(n);
+      el.style.display = (n > 0 && activeTab !== "activity") ? "inline-grid" : "none";
     }
 
     async function refreshAuthUI() {
       const { data } = await sb.auth.getSession();
       currentUser = data.session?.user || null; myFollowing = new Set(); followersIds = [];
       if (currentUser) {
-        $("authCard").style.display = "none"; $("bottomNav").style.display = "flex";
-        currentProfile = await ensureProfile(currentUser); syncUserAvatars(); $("sessionInfo").textContent = `@${currentProfile.username}`;
+        currentProfile = await ensureProfile(currentUser); syncUserUI();
         const [fg, fr, bl] = await Promise.all([
           safeQuery(sb.from("follows").select("following_id").eq("follower_id", currentUser.id)),
           safeQuery(sb.from("follows").select("follower_id").eq("following_id", currentUser.id)),
@@ -876,13 +1334,17 @@
         followersIds = (fr.data || []).map(x => x.follower_id);
         (bl.data || []).forEach(x => blockedUsers.add(x.blocked_id));
         profileDirty = true;
-        subscribePresence(); await loadChats(); if (activeTab === "profile") updateProfileView(); refreshActivityBadge();
+        subscribePresence(); await loadChats();
+        if (activeTab === "auth") setTab("feed");
+        if (activeTab === "profile") updateProfileView();
+        refreshActivityBadge();
       } else {
-        currentProfile = null; $("authCard").style.display = "block"; $("bottomNav").style.display = "none";
-        $("openCreateChatBtn").classList.remove("visible"); setTab("feed"); $("sessionInfo").textContent = "Гостевой режим";
+        currentProfile = null; syncUserUI();
+        if (activeTab !== "feed") setTab("auth");
       }
     }
 
+    /* Post Actions */
     window.togglePostMenu = (id, e) => {
       e.stopPropagation();
       const next = openMenuPostId === id ? null : id;
@@ -893,9 +1355,20 @@
         if (el) el.classList.add("open");
       }
     };
-    window.toggleCommentBox = (id) => { if (!currentUser) return showStatus("Войдите.", true); openCommentPostIds.has(id) ? openCommentPostIds.delete(id) : openCommentPostIds.add(id); renderFeed(); if (activeTab === "profile") renderMyPostsStream(); };
-    window.copyPostLink = async (id) => { openMenuPostId = null; document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open")); try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#post-${id}`); showStatus("Ссылка скопирована."); } catch (_) {} };
-    window.openEditPostModal = (id) => { openMenuPostId = null; const p = allPostsCache.find(x => x.id === id); if (!p) return; editingPostId = id; $("editPostInput").value = p.content || ""; $("removePostImgCheckbox").checked = false; $("editPostModal").classList.add("open"); };
+    window.toggleCommentBox = (id) => {
+      if (!currentUser) return setTab("auth");
+      openCommentPostIds.has(id) ? openCommentPostIds.delete(id) : openCommentPostIds.add(id);
+      renderFeed(); if (activeTab === "profile") renderMyPostsStream();
+    };
+    window.copyPostLink = async (id) => {
+      openMenuPostId = null; document.querySelectorAll(".post-menu.open").forEach(m => m.classList.remove("open"));
+      try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#post-${id}`); showStatus("Ссылка скопирована."); } catch (_) {}
+    };
+    window.openEditPostModal = (id) => {
+      openMenuPostId = null; const p = allPostsCache.find(x => x.id === id); if (!p) return;
+      editingPostId = id; $("editPostInput").value = p.content || ""; $("removePostImgCheckbox").checked = false;
+      $("editPostModal").classList.add("open");
+    };
     $("saveEditPostBtn").onclick = async () => {
       if (!editingPostId || !currentUser) return;
       const patch = { content: $("editPostInput").value.trim(), edited_at: new Date().toISOString() };
@@ -913,8 +1386,8 @@
       if (activeTag) list = list.filter(p => (p.content || "").toLowerCase().includes("#" + activeTag.toLowerCase()));
       list = [...list].sort((a,b) => Number(b.id === pinnedPostId) - Number(a.id === pinnedPostId) || String(b.created_at).localeCompare(String(a.created_at)));
       const sliced = list.slice(0, feedLimit);
-      feedEl.innerHTML = sliced.length ? sliced.map(p => postCardHtml(p, "post-")).join("") : `<div class="stream-block muted">Постов нет.</div>`;
-      $("feedSentinel").textContent = list.length > feedLimit ? "Прокрутите ниже для загрузки..." : (list.length ? "Конец ленты" : "");
+      feedEl.innerHTML = sliced.length ? sliced.map(p => postCardHtml(p, "post-")).join("") : `<div class="muted" style="padding:20px 0;text-align:center">Публикаций пока нет.</div>`;
+      $("feedSentinel").textContent = list.length > feedLimit ? "Прокрутите ниже для загрузки..." : "";
     }
 
     async function loadFeed() {
@@ -937,7 +1410,7 @@
     }
 
     async function loadActivity() {
-      if (!currentUser) return (activityListEl.innerHTML = `<div class="stream-block muted">Войдите.</div>`);
+      if (!currentUser) return (activityListEl.innerHTML = `<div class="muted">Войдите в аккаунт.</div>`);
       const myIds = allPostsCache.filter(p => p.author_id === currentUser.id).map(p => p.id);
       const items = [];
       if (myIds.length) {
@@ -946,22 +1419,47 @@
           safeQuery(sb.from("comments").select("post_id,author_id,content,created_at").in("post_id", myIds).neq("author_id", currentUser.id))
         ]);
         await fetchProfilesMap([...(l.data||[]).map(x=>x.user_id), ...(c.data||[]).map(x=>x.author_id)]);
-        (l.data||[]).forEach(x => items.push({ t: "1", text: `@${profilesCache[x.user_id]?.username||"кто-то"} лайкнул пост`, pill: "♥", postId: x.post_id }));
+        (l.data||[]).forEach(x => items.push({ t: "1", text: `@${profilesCache[x.user_id]?.username||"кто-то"} оценил ваш пост`, pill: "♥", postId: x.post_id }));
         (c.data||[]).forEach(x => items.push({ t: x.created_at||"2", text: `@${profilesCache[x.author_id]?.username||"кто-то"}: ${x.content}`, pill: "💬", postId: x.post_id }));
       }
       const fol = await safeQuery(sb.from("follows").select("follower_id").eq("following_id", currentUser.id));
       await fetchProfilesMap((fol.data||[]).map(x=>x.follower_id));
-      (fol.data||[]).forEach(x => items.push({ t: "0", text: `@${profilesCache[x.follower_id]?.username||"кто-то"} подписался`, pill: "+" }));
+      (fol.data||[]).forEach(x => items.push({ t: "0", text: `@${profilesCache[x.follower_id]?.username||"кто-то"} подписался на вас`, pill: "+" }));
       items.sort((a,b) => String(b.t).localeCompare(String(a.t)));
-      activityListEl.innerHTML = items.length ? items.map(it => `<div class="chat-item" onclick="${it.postId ? `jumpToPost('${it.postId}')` : "setTab('profile')"}"><span class="pill pill-chats">${it.pill}</span><div class="chat-meta"><strong>${escapeHtml(it.text)}</strong></div></div>`).join("") : `<div class="stream-block muted">Пока тихо.</div>`;
+      activityListEl.innerHTML = items.length ? items.map(it => `<div class="chat-item" onclick="${it.postId ? `jumpToPost('${it.postId}')` : "setTab('profile')"}"><span class="pill accent">${it.pill}</span><div class="chat-meta"><strong>${escapeHtml(it.text)}</strong></div></div>`).join("") : `<div class="muted" style="padding:16px 0">Пока нет уведомлений.</div>`;
     }
 
+    /* Chats */
+    document.querySelectorAll(".chip-btn[data-cf]").forEach(btn => {
+      btn.onclick = () => {
+        chatFilter = btn.dataset.cf;
+        document.querySelectorAll(".chip-btn[data-cf]").forEach(b => b.classList.toggle("active", b === btn));
+        renderChatsList();
+      };
+    });
+    $("chatListSearchInput").oninput = () => renderChatsList();
+
     function renderChatsList() {
-      const vis = allChatsCache.filter(c => !(c.otherIds || []).some(id => blockedUsers.has(id)));
+      const q = $("chatListSearchInput").value.trim().toLowerCase();
+      let vis = allChatsCache.filter(c => !(c.otherIds || []).some(id => blockedUsers.has(id)));
+      if (chatFilter === "unread") vis = vis.filter(c => c.unread > 0);
+      if (chatFilter === "groups") vis = vis.filter(c => c.is_group);
+      if (q) vis = vis.filter(c => c.label.toLowerCase().includes(q) || (c.lastMsg || "").toLowerCase().includes(q));
       chatListEl.innerHTML = vis.length ? vis.map(c => {
         const isOnline = (c.otherIds || []).some(id => onlineUserIds.has(id));
-        return `<div class="chat-item" onclick="openChat('${c.id}','${escapeHtml(c.label)}')"><div class="avatar sm">${initials(c.label)}</div><div class="chat-meta"><div class="chat-title-row"><strong>${c.is_pinned?"📌 ":""}${escapeHtml(c.label)} ${isOnline?'<span class="pill pill-feed">●</span>':""}</strong><div class="row" style="gap:4px">${c.unread?`<span class="unread-badge">${c.unread}</span>`:""}<span class="pill ${c.is_group?"pill-group":"pill-chats"}">${c.is_group?"Беседа":"ЛС"}</span></div></div><div class="chat-preview">${escapeHtml(c.lastMsg||"Нет сообщений")}</div></div></div>`;
-      }).join("") : `<div class="stream-block muted">Чатов нет.</div>`;
+        const isActive = activeChatId === c.id;
+        return `
+          <div class="chat-item ${isActive ? "active" : ""}" onclick="openChat('${c.id}','${escapeHtml(c.label)}')">
+            <div class="avatar sm">${initials(c.label)}</div>
+            <div class="chat-meta">
+              <div class="chat-title-row">
+                <strong>${c.is_pinned?"📌 ":""}${escapeHtml(c.label)} ${isOnline?'<span class="online-dot"></span>':""}</strong>
+                ${c.unread ? `<span class="unread-badge">${c.unread}</span>` : ""}
+              </div>
+              <div class="chat-preview">${escapeHtml(c.lastMsg || "Нет сообщений")}</div>
+            </div>
+          </div>`;
+      }).join("") : `<div class="muted" style="padding:18px 10px;text-align:center">Чатов нет.</div>`;
     }
 
     async function loadChats() {
@@ -969,7 +1467,7 @@
       const mm = await safeQuery(sb.from("conversation_members").select("conversation_id,is_pinned,last_read_at").eq("user_id", currentUser.id));
       membershipsMap = {}; (mm.data||[]).forEach(m => membershipsMap[m.conversation_id] = m);
       const ids = (mm.data||[]).map(m => m.conversation_id);
-      if (!ids.length) { allChatsCache = []; $("navChatBadge").style.display = "none"; renderChatsList(); return; }
+      if (!ids.length) { allChatsCache = []; $("sideChatBadge").style.display = "none"; $("mobChatBadge").style.display = "none"; renderChatsList(); return; }
       const [cn, mem, ms] = await Promise.all([
         safeQuery(sb.from("conversations").select("id,is_group,title,created_at").in("id", ids)),
         safeQuery(sb.from("conversation_members").select("conversation_id,user_id,last_read_at").in("conversation_id", ids)),
@@ -984,7 +1482,8 @@
         const ra = membershipsMap[m.conversation_id]?.last_read_at;
         if (m.sender_id !== currentUser.id && (!ra || new Date(m.created_at) > new Date(ra))) { un[m.conversation_id] = (un[m.conversation_id]||0) + 1; tot++; }
       });
-      $("navChatBadge").textContent = String(tot); $("navChatBadge").style.display = tot ? "inline-block" : "none";
+      $("sideChatBadge").textContent = String(tot); $("sideChatBadge").style.display = tot ? "inline-grid" : "none";
+      $("mobChatBadge").textContent = String(tot); $("mobChatBadge").style.display = tot ? "inline-block" : "none";
       allChatsCache = (cn.data||[]).map(c => {
         const others = (mMap[c.id]||[]).filter(id => id !== currentUser.id);
         return { ...c, otherIds: others, label: c.title?.trim() || others.map(id => "@"+(profilesCache[id]?.username||id.slice(0,6))).join(", ") || "Заметки", lastMsg: last[c.id]||"", unread: un[c.id]||0, is_pinned: Boolean(membershipsMap[c.id]?.is_pinned) };
@@ -1014,14 +1513,12 @@
     };
     window.forwardMessage = async (text) => {
       const targets = allChatsCache.filter(c => c.id !== activeChatId);
-      if (!targets.length) return showStatus("Нет другого чата для пересылки.", true);
-      const names = targets.map((c,i) => `${i+1}. ${c.label}`).join("\n");
-      const pick = Number(prompt("Куда переслать:\n" + names)) - 1;
+      if (!targets.length) return showStatus("Нет другого чата.", true);
+      const pick = Number(prompt("Куда переслать:\n" + targets.map((c,i) => `${i+1}. ${c.label}`).join("\n"))) - 1;
       if (!targets[pick]) return;
       await sb.from("messages").insert({ conversation_id: targets[pick].id, sender_id: currentUser.id, content: `[reply:Переслано|${text.slice(0,40)}]\n${text}` });
       showStatus("Переслано.");
     };
-
     window.setReplyTarget = (id, sender, snippet) => { replyTarget = { id, sender, snippet: snippet.slice(0,55) }; $("replyBarText").textContent = `Ответ ${sender}: ${replyTarget.snippet}`; $("replyBar").classList.add("open"); msgInput.focus(); };
     $("cancelReplyBtn").onclick = () => { replyTarget = null; $("replyBar").classList.remove("open"); };
     window.toggleReaction = (msgId, emoji) => {
@@ -1045,11 +1542,19 @@
       if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; }
       messagesChannel = sb.channel("room-" + convId)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${convId}` }, async (p) => {
-          await fetchProfilesMap([p.new.sender_id]); appendMessage(p.new); $("chatTypingIndicator").textContent = "Realtime";
+          await fetchProfilesMap([p.new.sender_id]); appendMessage(p.new); $("chatTypingIndicator").textContent = "В сети";
           if (p.new.sender_id !== currentUser.id) playPing((p.new.content || "").toLowerCase().includes("@" + (currentProfile?.username||"").toLowerCase()));
         })
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${convId}` }, (p) => { const old = $("msg-" + p.new.id); if (old) { const { text, edited } = parseMsgContent(p.new.content); old.querySelector(".msg-body").innerHTML = escapeHtml(text) + (edited ? ' <span class="muted">(ред.)</span>' : ""); } })
-        .on("broadcast", { event: "typing" }, ({ payload }) => { if (payload.userId !== currentUser.id) { $("chatTypingIndicator").textContent = `@${payload.username||"собеседник"} печатает...`; clearTimeout(typingTimeout); typingTimeout = setTimeout(() => $("chatTypingIndicator").textContent = "Realtime", 1800); } })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `conversation_id=eq.${convId}` }, (p) => {
+          const old = $("msg-" + p.new.id);
+          if (old) { const { text, edited } = parseMsgContent(p.new.content); old.querySelector(".msg-body").innerHTML = escapeHtml(text) + (edited ? ' <span class="muted">(ред.)</span>' : ""); }
+        })
+        .on("broadcast", { event: "typing" }, ({ payload }) => {
+          if (payload.userId !== currentUser.id) {
+            $("chatTypingIndicator").textContent = `@${payload.username||"собеседник"} печатает...`;
+            clearTimeout(typingTimeout); typingTimeout = setTimeout(() => $("chatTypingIndicator").textContent = "В сети", 1800);
+          }
+        })
         .on("broadcast", { event: "reaction" }, ({ payload }) => { msgReactions[payload.msgId] = payload.reactions || []; localStorage.setItem("krug_msg_reactions", JSON.stringify(msgReactions)); renderReactionBar(payload.msgId); })
         .subscribe();
     }
@@ -1061,7 +1566,7 @@
       const { quote, text, voiceUrl, edited } = parseMsgContent(m.content);
       const div = document.createElement("div"); div.className = isMine ? "msg mine" : "msg"; div.id = "msg-" + m.id; div.dataset.search = (text || "").toLowerCase();
       div.innerHTML = `
-        <div class="msg-meta"><span>${escapeHtml(sender)} · ${new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}${isMine ? (isReadByOthers(m.created_at) ? " ✓✓" : " ✓") : ""}</span>${isMine ? `<button type="button" style="background:none;color:var(--muted);padding:0" onclick="deleteMessage('${m.id}')">✕</button>` : ""}</div>
+        <div class="msg-meta"><span>${escapeHtml(sender)} · ${new Date(m.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}${isMine ? (isReadByOthers(m.created_at) ? " ✓✓" : " ✓") : ""}</span>${isMine ? `<button type="button" style="background:none;border:0;color:var(--text-2);padding:0;cursor:pointer" onclick="deleteMessage('${m.id}')">✕</button>` : ""}</div>
         ${quote ? `<div class="msg-quote">${escapeHtml(quote)}</div>` : ""}
         ${voiceUrl ? `<audio controls src="${escapeHtml(voiceUrl)}"></audio>` : ""}
         ${text ? `<div class="msg-body">${escapeHtml(text)}${edited ? ' <span class="muted">(ред.)</span>' : ""}</div>` : ""}
@@ -1087,7 +1592,6 @@
 
     $("toggleChatSearchBtn").onclick = () => { $("chatSearchBar").classList.toggle("open"); $("chatSearchInput").focus(); };
     $("chatSearchInput").oninput = () => { const q = $("chatSearchInput").value.trim().toLowerCase(); msgListEl.querySelectorAll(".msg").forEach(d => { d.style.display = (!q || (d.dataset.search||"").includes(q)) ? "" : "none"; }); };
-    $("reportChatBtn").onclick = () => { if (activeChatId) reportItem("chat", activeChatId); };
     $("leaveChatBtn").onclick = async () => {
       if (!activeChatId || !currentUser || !confirm("Выйти из чата?")) return;
       await sb.from("conversation_members").delete().eq("conversation_id", activeChatId).eq("user_id", currentUser.id);
@@ -1097,27 +1601,38 @@
       if (!activeChatId || !currentUser) return;
       const next = !membershipsMap[activeChatId]?.is_pinned;
       await sb.from("conversation_members").update({ is_pinned: next }).eq("conversation_id", activeChatId).eq("user_id", currentUser.id);
-      membershipsMap[activeChatId] = { ...(membershipsMap[activeChatId]||{}), is_pinned: next }; $("togglePinChatBtn").classList.toggle("active", next);
+      membershipsMap[activeChatId] = { ...(membershipsMap[activeChatId]||{}), is_pinned: next };
+      $("togglePinChatBtn").classList.toggle("active", next);
+      await loadChats();
     };
 
     window.openChat = async (convId, title = "Чат") => {
       activeChatId = convId; replyTarget = null; $("replyBar").classList.remove("open"); renderPinnedMsgBar();
       $("chatRoomTitle").textContent = title; $("chatRoomAvatar").textContent = initials(title);
       $("togglePinChatBtn").classList.toggle("active", Boolean(membershipsMap[convId]?.is_pinned));
-      msgInput.disabled = false; sendMsgBtn.disabled = false; msgInput.value = localStorage.getItem("krug_draft_msg_" + convId) || "";
-      $("chatRoom").classList.add("open");
+      msgInput.disabled = false; sendMsgBtn.disabled = false;
+      msgInput.value = localStorage.getItem("krug_draft_msg_" + convId) || "";
+      $("chatEmptyPane").style.display = "none";
+      $("chatRoom").style.display = "flex";
+      $("chatRoom").classList.add("mobile-open");
+      renderChatsList();
       await sb.from("conversation_members").update({ last_read_at: new Date().toISOString() }).eq("conversation_id", convId).eq("user_id", currentUser.id);
       const { data: mems } = await sb.from("conversation_members").select("user_id,last_read_at").eq("conversation_id", convId);
       chatMembersReadMap = {}; (mems||[]).forEach(m => chatMembersReadMap[m.user_id] = m.last_read_at);
       const { data: msgs } = await sb.from("messages").select("id,conversation_id,sender_id,content,image_url,created_at").eq("conversation_id", convId).order("created_at", { ascending: true });
       await fetchProfilesMap((msgs||[]).map(m => m.sender_id));
-      msgListEl.innerHTML = ""; if (!msgs?.length) msgListEl.innerHTML = `<div class="muted">Сообщений нет.</div>`; else msgs.forEach(appendMessage);
+      msgListEl.innerHTML = ""; if (!msgs?.length) msgListEl.innerHTML = `<div class="muted" style="text-align:center;margin-top:24px">Напиши первое сообщение.</div>`; else msgs.forEach(appendMessage);
       await subscribeMessages(convId);
     };
-    $("backFromChatBtn").onclick = async () => { stopVoiceUI(); $("chatRoom").classList.remove("open"); $("chatSearchBar").classList.remove("open"); activeChatId = null; if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; } await loadChats(); };
+    $("backFromChatBtn").onclick = async () => {
+      stopVoiceUI(); $("chatRoom").classList.remove("mobile-open"); $("chatSearchBar").classList.remove("open");
+      if (window.innerWidth <= 640) $("chatRoom").style.display = "none";
+      activeChatId = null; if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; }
+      await loadChats();
+    };
 
     window.openDirectChat = async (uid) => {
-      if (!currentUser) return; setTab("chats");
+      if (!currentUser) return setTab("auth"); setTab("chats");
       const { data: my } = await sb.from("conversation_members").select("conversation_id").eq("user_id", currentUser.id);
       const ids = (my||[]).map(x => x.conversation_id);
       if (ids.length) {
@@ -1136,12 +1651,13 @@
       const title = $("chatTitleInput").value.trim() || null;
       const { data: found } = await sb.from("profiles").select("id,username").in("username", raw);
       const tIds = [...new Set((found||[]).map(u => u.id).filter(id => id !== currentUser.id))];
-      if (!tIds.length) return showStatus("Не найдено.", true);
+      if (!tIds.length) return showStatus("Пользователь не найден.", true);
       const { data: conv } = await sb.from("conversations").insert({ is_group: tIds.length > 1 || Boolean(title), title, created_by: currentUser.id }).select().single();
       await sb.from("conversation_members").insert([currentUser.id, ...tIds].map(user_id => ({ conversation_id: conv.id, user_id })));
       $("createChatModal").classList.remove("open"); await loadChats(); await openChat(conv.id, title || raw.map(u=>"@"+u).join(", "));
     };
 
+    /* Voice & Media in Chat */
     $("attachMsgImgBtn").onclick = () => $("msgImageInput").click();
     $("msgImageInput").onchange = async () => {
       const f = $("msgImageInput").files?.[0]; if (!f || !currentUser || !activeChatId) return;
@@ -1150,7 +1666,6 @@
       await sb.from("messages").insert({ conversation_id: activeChatId, sender_id: currentUser.id, content: "", image_url: url });
       $("msgImageInput").value = "";
     };
-
     function stopVoiceUI() {
       clearInterval(voiceTimerId); voiceTimerId = null; voiceSec = 0; voicePaused = false;
       $("voiceTimer").textContent = "00:00"; $("pauseVoiceBtn").textContent = "Пауза"; $("voiceStateLbl").textContent = "Запись ГС";
@@ -1158,7 +1673,6 @@
       if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stream.getTracks().forEach(t => t.stop()); mediaRecorder.stop(); } catch (_) {} }
       mediaRecorder = null;
     }
-
     $("voiceBtn").onclick = async () => {
       if (!currentUser || !activeChatId || mediaRecorder) return;
       try {
@@ -1197,25 +1711,32 @@
       msgInput.value = ""; localStorage.removeItem("krug_draft_msg_" + activeChatId); replyTarget = null; $("replyBar").classList.remove("open");
     }
     sendMsgBtn.onclick = sendMessage;
+    msgInput.addEventListener("input", () => {
+      if (activeChatId) localStorage.setItem("krug_draft_msg_" + activeChatId, msgInput.value);
+      if (messagesChannel && currentUser) messagesChannel.send({ type: "broadcast", event: "typing", payload: { userId: currentUser.id, username: currentProfile?.username } });
+    });
     msgInput.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } };
 
+    /* Auth Handlers */
     $("signupBtn").onclick = async () => {
       const { data, error } = await sb.auth.signUp({ email: $("emailInput").value.trim(), password: $("passwordInput").value });
       if (error) return showStatus(error.message, true);
       if (data.user) { try { await ensureProfile(data.user, $("usernameInput").value.trim()); } catch (_) {} }
-      await refreshAuthUI(); await loadFeed();
+      await refreshAuthUI(); await loadFeed(); setTab("feed");
     };
     $("loginBtn").onclick = async () => {
       const { error } = await sb.auth.signInWithPassword({ email: $("emailInput").value.trim(), password: $("passwordInput").value });
       if (error) return showStatus(error.message, true);
-      await refreshAuthUI(); await loadFeed();
+      await refreshAuthUI(); await loadFeed(); setTab("feed");
     };
     $("logoutBtn").onclick = async () => {
-      $("profileMenu").classList.remove("open"); if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; }
+      if (messagesChannel) { await sb.removeChannel(messagesChannel); messagesChannel = null; }
       if (presenceChannel) { await sb.removeChannel(presenceChannel); presenceChannel = null; }
-      activeChatId = null; $("chatRoom").classList.remove("open"); await sb.auth.signOut(); await refreshAuthUI(); await loadFeed();
+      activeChatId = null; $("chatRoom").classList.remove("mobile-open");
+      await sb.auth.signOut(); await refreshAuthUI(); await loadFeed(); setTab("auth");
     };
 
+    /* Publish & Mutations */
     $("publishBtn").onclick = async () => {
       if (!currentUser || Date.now() - lastActionAt < 1200) return showStatus("Не так быстро.", true);
       let content = $("postInput").value.trim();
@@ -1229,20 +1750,37 @@
         const image_url = urls.length > 1 ? JSON.stringify(urls) : (urls[0] || null);
         const { error } = await sb.from("posts").insert({ author_id: currentUser.id, content, image_url });
         if (error) throw error;
-        $("postInput").value = ""; localStorage.removeItem("krug_draft_post"); resetImageComposer(); $("postModal").classList.remove("open"); await loadFeed();
+        $("postInput").value = ""; localStorage.removeItem("krug_draft_post"); resetImageComposer();
+        $("postModal").classList.remove("open"); await loadFeed(); showStatus("Опубликовано.");
       } catch (e) { showStatus(e.message, true, () => $("publishBtn").click()); } finally { $("publishBtn").disabled = false; }
     };
+    $("postInput").value = localStorage.getItem("krug_draft_post") || "";
+    $("postInput").addEventListener("input", () => localStorage.setItem("krug_draft_post", $("postInput").value));
 
-    window.toggleLike = async (id) => { if (!currentUser) return showStatus("Войдите.", true); const { data: ex } = await sb.from("likes").select("id").eq("post_id", id).eq("user_id", currentUser.id).maybeSingle(); ex ? await sb.from("likes").delete().eq("id", ex.id) : await sb.from("likes").insert({ post_id: id, user_id: currentUser.id }); await loadFeed(); };
-    window.addComment = async (id, prefix="post-") => { const inp = $("c-"+prefix+id); const content = inp?.value.trim(); if (!content || !currentUser) return; await sb.from("comments").insert({ post_id: id, author_id: currentUser.id, content }); inp.value = ""; openCommentPostIds.add(id); await loadFeed(); };
+    window.toggleLike = async (id) => {
+      if (!currentUser) return setTab("auth");
+      const { data: ex } = await sb.from("likes").select("id").eq("post_id", id).eq("user_id", currentUser.id).maybeSingle();
+      ex ? await sb.from("likes").delete().eq("id", ex.id) : await sb.from("likes").insert({ post_id: id, user_id: currentUser.id });
+      await loadFeed();
+    };
+    window.addComment = async (id, prefix="post-") => {
+      const inp = $("c-"+prefix+id); const content = inp?.value.trim();
+      if (!content || !currentUser) return;
+      await sb.from("comments").insert({ post_id: id, author_id: currentUser.id, content });
+      inp.value = ""; openCommentPostIds.add(id); await loadFeed();
+    };
     window.deleteComment = async (cid, pid) => { await sb.from("comments").delete().eq("id", cid).eq("author_id", currentUser.id); openCommentPostIds.add(pid); await loadFeed(); };
-    window.toggleFollow = async (tid) => { if (!currentUser) return; myFollowing.has(tid) ? await sb.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid) : await sb.from("follows").insert({ follower_id: currentUser.id, following_id: tid }); await refreshAuthUI(); await loadFeed(); };
+    window.toggleFollow = async (tid) => {
+      if (!currentUser) return setTab("auth");
+      myFollowing.has(tid) ? await sb.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", tid) : await sb.from("follows").insert({ follower_id: currentUser.id, following_id: tid });
+      await refreshAuthUI(); await loadFeed();
+    };
     window.deletePost = async (id) => { openMenuPostId = null; await sb.from("posts").delete().eq("id", id); await loadFeed(); };
 
     window.addEventListener("error", (e) => showStatus(e.message || "Ошибка скрипта", true));
     window.addEventListener("unhandledrejection", (e) => showStatus(e.reason?.message || "Ошибка сети", true));
-
     sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && currentUser) refreshAuthUI(); });
+
     (async () => { await refreshAuthUI(); await loadFeed(); await subscribeFeedRealtime(); })();
   </script>
 </body>
